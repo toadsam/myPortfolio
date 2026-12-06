@@ -325,7 +325,7 @@ export const OTHERS: {img: string; title: string; desc: string}[] = [
   {
     img: "mystock",
     title: "MyStock-Desk / MyWave",
-    desc: "운영 중인 개인 재무 웹앱 · 테스트 98개 · CI · 검사받는 AI 코치"
+    desc: "운영 중인 개인 재무 웹앱 · 테스트 106개 · CI · 검사받는 AI 코치"
   },
   {
     img: "sign-language",
@@ -406,7 +406,7 @@ export const SKILL_ROWS: {
   },
   {
     area: "Auth",
-    what: "JWT 인증/인가 · 이중 쿠키 + 유예 창 회전",
+    what: "JWT 인증/인가 · HttpOnly 쿠키 + 유예 창 회전",
     main: ["JWT"],
     more: [
       "Refresh Token Rotation (유예 창 · 재사용 감지)",

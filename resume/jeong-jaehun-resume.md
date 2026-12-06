@@ -11,7 +11,7 @@ Target: Backend / Web Full-Stack / Frontend
 React와 Spring Boot를 중심으로 서비스 구현, 인증/보안, 배포 운영 이슈까지 직접 다루는 신입 개발자입니다. 만든 기능은 배포한 뒤 HTTPS, CORS, 토큰 재발급에서 생긴 문제까지 직접 재현해 고쳐 왔습니다. 공개 GitHub에는 최신 웹 풀스택, 접근성/교육 서비스, 알고리즘, Unity 프로젝트가 함께 정리되어 있습니다.
 
 - React/Spring Boot 기반 웹 풀스택, 프론트엔드, 백엔드 직무 지향
-- JWT 이중 쿠키와 토큰 재발급 경쟁 상태, OAuth/Session, CORS, HTTPS, SSE 등 배포 후 인증·세션·통신 문제를 해결한 경험
+- JWT 쿠키 인증과 토큰 재발급 경쟁 상태, OAuth/Session, CORS, HTTPS, SSE 등 배포 후 인증·세션·통신 문제를 해결한 경험
 - LLM 연동 시 응답 검증, 상하한 제한, 규칙 기반 폴백을 두는 신뢰성 설계 경험
 - 공개 GitHub 44개 repository, TypeScript/Java/JavaScript/C++/C# 프로젝트 보유
 - 2026년 최신 업데이트 repo: myPortfolio, FestFlow, Sign-Language, Ajou_MuscleUp, Algorithm
@@ -90,12 +90,12 @@ Site: https://www.ajoufesta.com
 2025.09 - 진행 중 / 개인 개발 (1.0 소개형 → 2.0 게임형 → 3.0 디자인·모임 구조·인증 재설계, 2026.10) / Full-Stack Web  
 Role: 기획, UI 설계, API 개발, 인증/권한 구현, 배포 담당  
 Scope: 개인 개발 / 기획, UI, 백엔드 API, 인증·권한, 배포 담당  
-Stack: React, Spring Boot, JPA, JWT 이중 쿠키(HttpOnly), AWS(1.0) → Railway · Vercel · S3, AI Coaching
+Stack: React, Spring Boot, JPA, JWT(HttpOnly 쿠키), AWS(1.0) → Railway · Vercel · S3, AI Coaching
 
 운동 기록·커뮤니티·AI 코칭을 제공하는 피트니스 웹서비스입니다.
 
 - Problem: 동아리 회원이 운동 기록과 커뮤니티, AI 코칭을 한 사이트에서 이용하게 하려고 했습니다. 기술적으로는 인증 유지와 프론트엔드·API를 배포한 환경의 통신 문제를 해결해야 했습니다.
-- Action: React/Spring Boot 기반으로 화면과 API를 구성하고, Access/Refresh Token을 HttpOnly 이중 쿠키로 분리했습니다. Refresh Token Rotation이 동시 재발급에서 로그아웃을 일으켜 2026.04에 회전을 멈췄다가, 2026.10에 폐기 후 30초 유예와 재사용 감지를 넣어 회전을 다시 도입했습니다(토큰은 해시로 저장, Refresh Token은 HttpOnly 쿠키로만 전달, 만료·폐기 토큰은 매일 정리, 테스트 5개).
+- Action: React/Spring Boot 기반으로 화면과 API를 구성하고, Refresh Token은 HttpOnly 쿠키로만 주고받고, Access Token은 쿠키와 Bearer 헤더 두 경로로 받게 했습니다. Refresh Token Rotation이 동시 재발급에서 로그아웃을 일으켜 2026.04에 회전을 멈췄다가, 2026.10에 폐기 후 30초 유예와 재사용 감지를 넣어 회전을 다시 도입했습니다(토큰은 해시로 저장, Refresh Token은 HttpOnly 쿠키로만 전달, 만료·폐기 토큰은 매일 정리, 단위 테스트 5개와 실제 DB 테스트 2개).
 - Result: 1.0 AWS 배포에서 HTTPS·Mixed Content·CORS credentials 문제를 수정했고, 지금은 Railway(API)·Vercel(화면)·S3(사진)에서 운영합니다. 가입 회원은 55명입니다(2026.10.18 운영 API 기준).
 - Evidence: GitHub에 Auth, AI, Analytics, Crew, Friend, Ranking, Review 등 도메인별 controller/entity 구조와 RefreshToken 엔티티가 공개되어 있습니다.
 

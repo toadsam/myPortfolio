@@ -57,7 +57,7 @@ const STATS = [
 // 「Refresh 로테이션」은 뺐다 — 2026-04-01 에 걷어내서 지금 코드에 없다(P03 참고).
 // 대신 그 자리를 실제로 돌고 있는 것(재발급 단일화)으로 채웠다.
 const CHIPS = [
-  "JWT 이중 쿠키",
+  "JWT · HttpOnly 쿠키",
   "재발급 단일화 (single-flight)",
   "이메일 인증 (SMTP)",
   "Google OAuth2",

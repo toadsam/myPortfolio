@@ -1,6 +1,6 @@
 // 득근득근 상세(v4 시안) 본문. 문장은 사실 확인을 거친 원고라 고치지 않는다.
 // 2026-11-13 저녁: 저장소 HEAD(2026-10-20)를 다시 세어 네 군데만 보탰다(docs/BACKEND_EVIDENCE.md).
-//   ① 타일 넷 추가(테스트 130 · 인덱스 28/복합 UNIQUE 24 · 마이그레이션 13+7 · 도메인 4→8). kind 는 plain 만
+//   ① 타일 넷 추가(테스트 130, 2026-12-06 에 `@Test` 줄만 다시 세어 119 · 인덱스 28/복합 UNIQUE 24 · 마이그레이션 13+7 · 도메인 4→8). kind 는 plain 만
 //      쓴다. miniFor 가 kind 별로 고정 데이터를 그리기 때문이다.
 //   ② 카드 지표의 「도메인 4 → 8」을 「2.0배 · 20만 행」과 「테스트 130개」로.
 //   ③ KPT 의 「테스트는 하네스·컨텍스트 로드·토큰 회전 5개」는 2026-10-11 시점 문장이라 지금 수로 고쳤다.
@@ -39,7 +39,7 @@ export const MU4_DATA = {
     {
       kind: "bars",
       n: "2.0배",
-      l: "한 페이지 응답 · 20만 행 SQL 실측",
+      l: "한 페이지 조회 SQL · 20만 행 실측",
       sub: "목록 정렬만은 700배",
       s: "PostgreSQL 17.4, 합성 데이터 20만 행, 7회 중앙값. 목록 SQL 과 count SQL 의 합산이고 HTTP 응답 시간은 아닙니다. 한 페이지 117.4ms → 57.5ms, 목록 정렬만은 700배 빨라졌습니다."
     },
@@ -52,10 +52,10 @@ export const MU4_DATA = {
     },
     {
       kind: "plain",
-      n: "130개",
+      n: "119개",
       l: "서버 테스트",
-      sub: "32파일 · 2026.10 에 붙임",
-      s: "28개 파일이 스프링을 통째로 띄우고 test 프로필이 로컬 MySQL 을 써서, CI 없이 로컬에서만 돕니다."
+      sub: "34파일 · 2026.10 부터 붙임",
+      s: "29개 파일이 스프링을 통째로 띄우고 test 프로필이 로컬 MySQL 을 써서, CI 없이 로컬에서만 돕니다."
     },
     {
       kind: "plain",
@@ -124,9 +124,9 @@ export const MU4_DATA = {
         "피드백 3/4 는 1.0·2.0 발표자료 대조 · 2.0배는 PostgreSQL 17.4 합성 20만 행 7회 중앙값(목록+count SQL, HTTP 아님) · 회원 수는 운영 API 실측(2026.10.18)",
       image: "/projects/muscleup/v2/home-lobby.webp",
       highlights: [
-        "Refresh Token Rotation 이 동시 재발급에서 로그아웃을 일으켜 2026.04 에 회전을 멈췄다가, 2026.10 에 폐기 후 30초 유예와 재사용 감지를 넣어 회전을 다시 도입했습니다. 토큰은 해시로만 저장하고 리프레시는 HttpOnly 쿠키로만 받으며 테스트 5개로 확인합니다.",
+        "Refresh Token Rotation 이 동시 재발급에서 로그아웃을 일으켜 2026.04 에 회전을 멈췄다가, 2026.10 에 폐기 후 30초 유예와 재사용 감지를 넣어 회전을 다시 도입했습니다. 토큰은 해시로만 저장하고 리프레시는 HttpOnly 쿠키로만 받으며 단위 테스트 5개와 실제 DB 테스트 2개로 확인합니다.",
         "1.0 AWS 배포에서 HTTPS·Mixed Content·CORS credentials 문제를 해결했고(현재는 Railway · Vercel · S3), 1.0 사용자 피드백 4건 중 3건을 2.0 에 반영했습니다.",
-        "운동 기록·커뮤니티·AI 코칭을 한 사용자 흐름으로 묶고, Access/Refresh 토큰을 HttpOnly 이중 쿠키로 분리했습니다."
+        "운동 기록·커뮤니티·AI 코칭을 한 사용자 흐름으로 묶고, Refresh 토큰은 HttpOnly 쿠키로만 주고받고, Access 토큰은 쿠키와 Bearer 헤더 두 경로로 받습니다."
       ]
     },
     rich: {
@@ -158,7 +158,8 @@ export const MU4_DATA = {
       },
       resultShot: {
         src: "/projects/muscleup/api-map.svg",
-        label: "백엔드 API 도메인 지도 · 2.0 공개 시점 · 컨트롤러 28개, 엔드포인트 136개",
+        label:
+          "백엔드 API 도메인 지도 · 2.0 공개 시점 · 컨트롤러 28개, 엔드포인트 136개",
         ratio: "21/9",
         caption:
           "컨트롤러 28개를 8개 도메인으로 묶었습니다. 크루는 여섯 기능이 컨트롤러 하나에 다 들어 있고, 자랑방은 글과 반응을 둘로 갈랐습니다. 같은 저장소 안에 상반된 두 선택입니다."
@@ -401,8 +402,7 @@ export const MU4_DATA = {
         },
         {
           label: "스택",
-          value:
-            "React 19 · TS · TanStack Query · Spring Boot 3.5 · Socket.IO · JWT/OAuth · S3"
+          value: "React 19 · TS · Spring Boot 3.5 · Socket.IO · JWT/OAuth · S3"
         },
         {
           label: "실행",
@@ -829,8 +829,8 @@ export const MU4_DATA = {
       architecture: [
         {
           tag: "View",
-          name: "React 19 + TanStack Query",
-          desc: "홈·라운지·랭킹·AI (PWA)"
+          name: "React 19 (PWA)",
+          desc: "홈·라운지·랭킹·AI"
         },
         {
           tag: "API",
@@ -863,9 +863,9 @@ export const MU4_DATA = {
         },
         {
           area: "서버상태",
-          pick: "TanStack Query",
-          why: "캐시·재검증으로 서버 상태 일원화",
-          alt: "수동 fetch(중복 상태)"
+          pick: "fetch · axios 공통 래퍼",
+          why: "모든 요청에 토큰을 붙이고 401 재발급을 한 곳에서 처리",
+          alt: "TanStack Query(관리자 화면 두 곳과 현재 헬스장 조회에만 도입)"
         },
         {
           area: "AI 검증",
@@ -924,7 +924,7 @@ export const MU4_DATA = {
         },
         {
           g: "프론트",
-          items: ["홈·라운지·랭킹·AI 화면", "TanStack Query·PWA"]
+          items: ["홈·라운지·랭킹·AI 화면", "PWA"]
         },
         {
           g: "백엔드",
@@ -941,7 +941,7 @@ export const MU4_DATA = {
           problem:
             "같은 refresh 토큰을 가진 두 재발급 요청이 겹치면, A가 토큰 값을 바꿔 저장한 뒤 B가 이전 값으로 조회해 B가 실패했습니다. 항상 나는 문제는 아니고 처리 순서에 따라 났습니다.",
           solution:
-            "2026.04 에 새 refresh 토큰 생성과 기존 레코드 갱신을 빼고, 검증한 기존 토큰을 그대로 돌려줬습니다. 클라이언트의 single-flight(refreshing 플래그와 대기 큐로 재발급 요청을 하나로 묶는 장치)는 그 전부터 있었습니다.\n\n2026.10 에 회전을 다시 넣었습니다. 폐기한 토큰에 30초 유예를 두어 여러 탭의 동시 재발급을 허용하고, 유예가 지난 뒤 재사용되면 탈취로 보고 전부 삭제합니다. 토큰은 해시로만 저장하고 리프레시는 HttpOnly 쿠키로만 받으며 테스트 5개로 확인합니다.",
+            "2026.04 에 새 refresh 토큰 생성과 기존 레코드 갱신을 빼고, 검증한 기존 토큰을 그대로 돌려줬습니다. 클라이언트의 single-flight(refreshing 플래그와 대기 큐로 재발급 요청을 하나로 묶는 장치)는 그 전부터 있었습니다.\n\n2026.10 에 회전을 다시 넣었습니다. 폐기한 토큰에 30초 유예를 두어 여러 탭의 동시 재발급을 허용하고, 유예가 지난 뒤 재사용되면 탈취로 보고 전부 삭제합니다. 토큰은 해시로만 저장하고 리프레시는 HttpOnly 쿠키로만 받습니다.\n\n거절 예외가 그 삭제까지 되돌리는 결함이 있어 2026.12 에 고쳤습니다. 그 전의 단위 테스트 5개는 가짜 저장소를 써서 이 결함을 잡지 못했고, 실제 DB 에 남은 행을 세는 테스트 2개를 붙였습니다.",
           code: {
             filename: "RefreshTokenService.java · 2026.04 당시",
             lines: [
@@ -1085,7 +1085,6 @@ export const MU4_DATA = {
       tech: [
         "React 19",
         "TypeScript",
-        "TanStack Query",
         "Spring Boot 3.5",
         "Socket.IO",
         "JWT/OAuth",
@@ -1176,7 +1175,7 @@ export const MU4_DATA = {
             unit: "ms"
           }
         ],
-        note: "맨 아랫줄이 사용자가 기다리는 시간입니다. 목록 막대는 사라지는데 페이지 막대는 절반에서 멈춥니다. 남은 57.5ms 가 인덱스로 못 고치는 count 입니다. PostgreSQL 17.4, 20만 행, 7회 중앙값."
+        note: "맨 아랫줄이 한 페이지에 드는 SQL 실행 시간의 합입니다. 목록 막대는 사라지는데 페이지 막대는 절반에서 멈춥니다. 남은 57.5ms 가 인덱스로 못 고치는 count 입니다. PostgreSQL 17.4, 20만 행, 7회 중앙값."
       },
       metricsNote:
         "회원 수는 운영 API 실측(2026.10.18)입니다. 피드백 4건은 1.0 발표자료 p.24 원문입니다. 응답 시간과 동시접속은 저장소의 스크립트로 다시 잴 수 있습니다(backend/sql/bench, realtime/bench, 순서는 docs/BENCHMARKS.md).",
@@ -1195,11 +1194,12 @@ export const MU4_DATA = {
         problem: [
           "AI 응답 속도는 아직 손대지 못했습니다",
           "analytics_events 를 쌓고는 있지만 그것으로 판단한 적은 없습니다",
-          "테스트는 2026.10 에 130개(32파일)로 늘었지만 28개 파일이 스프링을 통째로 띄우고 로컬 MySQL 을 요구합니다. H2 나 컨테이너 DB 로 옮겨야 CI 에 올릴 수 있습니다",
-          "CI 가 없어 테스트는 로컬에서만 돕니다. 배포 빌드(nixpacks)도 테스트를 건너뜁니다"
+          "테스트는 2026.10 부터 119개(34파일)로 늘었지만 29개 파일이 스프링을 통째로 띄우고 로컬 MySQL 을 요구합니다. H2 나 컨테이너 DB 로 옮겨야 CI 에 올릴 수 있습니다",
+          "CI 가 없어 테스트는 로컬에서만 돕니다. 배포 빌드(nixpacks)도 테스트를 건너뜁니다",
+          "Access 토큰이 localStorage 에도 저장됩니다. 쿠키 한 경로로 줄이는 것이 다음 작업입니다"
         ],
         try: [
-          "2.0 · Refresh 회전은 2026.04 에 멈췄다가 2026.10 에 30초 유예 창과 재사용 감지를 넣어 다시 켰습니다. 테스트 5개로 확인합니다",
+          "2.0 · Refresh 회전은 2026.04 에 멈췄다가 2026.10 에 30초 유예 창과 재사용 감지를 넣어 다시 켰습니다. 단위 테스트 5개와 실제 DB 테스트 2개로 확인합니다",
           "2.0 · 홈을 로비로 바꿔 첫 버튼을 「오늘 출석 시작」 하나로 줄였습니다",
           "2.0 · ‘소통하고 싶다’는 말에 게시판 대신 실시간 라운지로 답했습니다",
           "2.0 · 운동 기록을 캐릭터 레벨, 티어, 랭킹으로 돌려줬습니다",
@@ -1225,7 +1225,7 @@ export const MU4_DATA = {
   hl4: [
     {
       show: "Refresh Token Rotation 을 2026.04 에 멈췄다가 2026.10 에 30초 유예와 재사용 감지를 넣어 다시 도입했습니다.",
-      more: "토큰은 해시로만 저장하고 리프레시는 HttpOnly 쿠키로만 받으며 테스트 5개로 확인합니다.",
+      more: "토큰은 해시로만 저장하고 리프레시는 HttpOnly 쿠키로만 받으며 단위 테스트 5개와 실제 DB 테스트 2개로 확인합니다.",
       bold: true
     },
     {
@@ -1233,7 +1233,7 @@ export const MU4_DATA = {
       more: "현재는 Railway · Vercel · S3 에서 돌아갑니다. 1.0 사용자 피드백 4건 중 3건을 2.0 에 반영했습니다."
     },
     {
-      show: "Access/Refresh 토큰을 HttpOnly 이중 쿠키로 분리했습니다.",
+      show: "Refresh 토큰은 HttpOnly 쿠키로만 주고받고, Access 토큰은 쿠키와 Bearer 헤더 두 경로로 받습니다.",
       more: "운동 기록·커뮤니티·AI 코칭을 한 사용자 흐름으로 묶었습니다."
     }
   ],

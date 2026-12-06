@@ -604,7 +604,8 @@ export const RICH_DATA: Record<string, RichProject> = {
     // ── 2026-11-13 저녁 2차. 저장소 HEAD a5b5995(2026-11-11) 를 다시 읽고 맞췄다(docs/BACKEND_EVIDENCE.md).
     //   ① 「AI 화면 넷 중 모델 호출은 테마 설명 하나」는 2026-11-11 5615d12 로 옛말이 됐다. 코치도 모델이 답을
     //      쓰고 CoachAnswerGuard 가 숫자·투자 조언을 검사한다(기본 provider 는 local 이라 꺼져 있을 수 있다).
-    //   ② 테스트는 공개일 29 → 41, 다음 날 87 → 98(@Test 를 커밋별로 셈). README 의 29 는 낡았다.
+    //   ② 테스트는 공개일 29 → 41, 다음 날 86 → 97, 설문을 붙인 뒤 106(@Test 줄만 커밋별로 셈, 2026-11-26).
+    //      예전 87 · 98 은 @TestConfiguration 한 줄이 같이 세어진 값이었다. README 의 29 는 낡았다.
     //   ③ 운영 가드(ProductionGuard · compose 필수값 · CI 3잡)를 트러블슈팅과 장면으로 올렸다.
     tagline: "PERSONAL FINANCE · FULL-STACK WEB APP (MyWave)",
     heroImage: {
@@ -665,7 +666,7 @@ export const RICH_DATA: Record<string, RichProject> = {
       },
       {
         k: "결과",
-        v: "2026년 11월 10일 mywave.day 로 공개했습니다. 화면 19개, 엔드포인트 111개(MyWave 가 쓰는 것 55개)이고, 테스트는 공개일에 29개에서 41개, 다음 날 98개가 됐습니다. push 마다 CI 가 돕니다."
+        v: "2026년 11월 10일 mywave.day 로 공개했습니다. 화면 19개, 엔드포인트 111개(MyWave 가 쓰는 것 55개)이고, 테스트는 공개일에 29개에서 41개, 다음 날 97개, 설문을 붙인 뒤 106개가 됐습니다. push 마다 CI 가 돕니다."
       },
       {
         k: "내 역할",
@@ -704,7 +705,7 @@ export const RICH_DATA: Record<string, RichProject> = {
       kpi: [
         {l: "화면", v: "19"},
         {l: "엔드포인트", v: "111"},
-        {l: "테스트", v: "98"}
+        {l: "테스트", v: "106"}
       ],
       chart: [20, 26, 22, 34, 30, 42, 38, 50, 58, 64]
     },
@@ -937,7 +938,7 @@ export const RICH_DATA: Record<string, RichProject> = {
         problem:
           "2026-11-10 mywave.day 로 공개한 날 API 전수 검사 152건 중 15건이 걸렸습니다. 공개 데모 계정으로 들어온 누구나 비밀번호와 이메일을 바꿀 수 있었고(한 번 바뀌면 그 뒤 데모 로그인이 전부 실패), 로그아웃한 뒤에도 비밀번호를 바꾼 뒤에도 예전 토큰이 24시간 동안 그대로 통했습니다. AuthController.logout() 이 아무 일도 하지 않는 빈 메서드였습니다.",
         solution:
-          "DemoAccountPolicy 를 두고 데모 계정의 프로필 수정과 비밀번호 변경을 403 으로 막았습니다(지출·목표 같은 기록은 써 보라고 둔 것이라 막지 않음). 로그아웃한 토큰은 즉시 무효가 되게 했고, 오류 문구는 Request failed with status code 400 대신 서버가 적은 한글 문장으로 바꿨습니다. 점검과 수정은 Claude Code 와 함께 했고, 걸린 항목은 코드를 열어 원인을 확인한 뒤에만 문제로 적었습니다. 쓰기 테스트는 로컬 H2 에서만 하고 운영에는 읽기와 거절되는 요청만 보냈습니다. 결과는 152건 중 통과 137 → 146, 백엔드 테스트 29 → 41개입니다(다음 날 코치 검사 테스트가 붙어 98개). 남은 6건은 없는 기록에 404 대신 400 을 주는 상태 코드 관례라 이번 범위에서 뺐습니다.",
+          "DemoAccountPolicy 를 두고 데모 계정의 프로필 수정과 비밀번호 변경을 403 으로 막았습니다(지출·목표 같은 기록은 써 보라고 둔 것이라 막지 않음). 로그아웃한 토큰은 즉시 무효가 되게 했고, 오류 문구는 Request failed with status code 400 대신 서버가 적은 한글 문장으로 바꿨습니다. 점검과 수정은 Claude Code 와 함께 했고, 걸린 항목은 코드를 열어 원인을 확인한 뒤에만 문제로 적었습니다. 쓰기 테스트는 로컬 H2 에서만 하고 운영에는 읽기와 거절되는 요청만 보냈습니다. 결과는 152건 중 통과 137 → 146, 백엔드 테스트 29 → 41개입니다(다음 날 코치 검사 테스트가 붙어 97개). 남은 6건은 없는 기록에 404 대신 400 을 주는 상태 코드 관례라 이번 범위에서 뺐습니다.",
         evidence: {
           status: "전후 코드로 확인 · 점검 기록",
           note: "docs/TROUBLESHOOTING.md(2026-11-10) 「한눈에」 표. 운영에서 데모 계정으로 두 요청을 보내 403 과 안내 문구를 받은 것으로 확인했습니다.",
@@ -1046,7 +1047,7 @@ export const RICH_DATA: Record<string, RichProject> = {
       }
     ],
     // 2026-11-13 저녁: 「화면 19」 타일을 빼고 테스트·CI 를 올렸다. 화면 수는 tldr·metricsNote 에 남는다.
-    // 테스트 98 은 저장소 HEAD(a5b5995)의 @Test 를 직접 센 값이고, 꺾은선은 커밋별로 센 29 → 41 → 87 → 98 이다.
+    // 테스트 106 은 저장소 HEAD(2026-11-26)의 @Test 줄을 직접 센 값이고, 꺾은선은 커밋별로 센 29 → 41 → 86 → 97 → 106 이다.
     metrics: [
       {
         n: "146",
@@ -1056,11 +1057,11 @@ export const RICH_DATA: Record<string, RichProject> = {
         source: "공개일 점검 기록 · 남은 6건은 상태 코드 관례"
       },
       {
-        n: "98",
+        n: "106",
         l: "백엔드 테스트",
-        sub: "공개일 29 → 41 · 다음 날 98",
-        mini: {kind: "line", points: [29, 41, 87, 98]},
-        source: "통합 50 + 단위 48, H2"
+        sub: "공개일 29 → 41 · 다음 날 97 · 지금 106",
+        mini: {kind: "line", points: [29, 41, 86, 97, 106]},
+        source: "통합 62 + 단위 44, H2 · 2026.11.26"
       },
       {
         n: "3잡",
@@ -1098,7 +1099,7 @@ export const RICH_DATA: Record<string, RichProject> = {
           more: "숫자는 서버가 계산해 자료로 주고 개인정보는 보내기 전에 가립니다. 하루 한도를 넘거나 모델을 못 부르면 규칙 답으로 돌아가 코치는 언제나 답합니다."
         },
         {
-          show: "공개한 날 API 전수 검사 152건을 돌려 통과 137 → 146 으로 올렸고, 모든 push 에 CI 3잡이 돕니다. 운영 설정이 위험하면 서버가 뜨지 않습니다(ProductionGuard). 테스트는 29 → 41 → 98개.",
+          show: "공개한 날 API 전수 검사 152건을 돌려 통과 137 → 146 으로 올렸고, 모든 push 에 CI 3잡이 돕니다. 운영 설정이 위험하면 서버가 뜨지 않습니다(ProductionGuard). 테스트는 29 → 41 → 97 → 106개.",
           more: "쓰기 테스트는 로컬 H2 에서만 하고 운영에는 읽기와 거절되는 요청만 보냈습니다. 점검은 Claude Code 와 함께 했고, 걸린 항목은 코드를 열어 원인을 확인한 뒤에만 문제로 적었습니다. 아직 못 한 것은 Flyway 없는 ddl-auto: update 와 모니터링입니다."
         }
       ],
@@ -1122,7 +1123,7 @@ export const RICH_DATA: Record<string, RichProject> = {
             "공개한 날 전수 검사 152건 중 15건이 걸렸습니다. 데모 계정 비밀번호를 누구나 바꿀 수 있었고, 로그아웃 토큰이 24시간 살아 있었습니다.",
           did: "DemoAccountPolicy 로 데모 계정 수정을 403, 로그아웃 토큰은 즉시 무효, 오류 문구는 서버가 적은 한글 문장으로 바꿨습니다.",
           result:
-            "통과 137 → 146, 테스트 29 → 41(다음 날 98). 남은 6건은 상태 코드 관례라 범위에서 뺐습니다."
+            "통과 137 → 146, 테스트 29 → 41(다음 날 97). 남은 6건은 상태 코드 관례라 범위에서 뺐습니다."
         },
         {
           problem:
@@ -1190,10 +1191,11 @@ export const RICH_DATA: Record<string, RichProject> = {
           points: [
             {x: "", y: 29},
             {x: "11.10 공개일", y: 41},
-            {x: "11.11 코치 검사", y: 87},
-            {x: "11.11 코치 뉴스", y: 98}
+            {x: "11.11 코치 검사", y: 86},
+            {x: "11.11 코치 뉴스", y: 97},
+            {x: "11.25 설문", y: 106}
           ],
-          note: "공개일 점검에서 12개, 다음 날 AI 코치 검사와 뉴스에서 57개가 붙었습니다.",
+          note: "공개일 점검에서 12개, 그 뒤 구글 로그인과 AI 코치 검사, 뉴스에서 56개, 익명 설문에서 9개가 붙었습니다.",
           source: "29 는 공개일 점검 전 값"
         },
         {
@@ -2114,7 +2116,7 @@ export const RICH_DATA: Record<string, RichProject> = {
         problem:
           "소개팅 가입은 사진을 AI 그림으로 바꿉니다. 축제 전 점검에서 이 변환이 트랜잭션 안에서 OpenAI 를 기다리며 DB 연결을 최대 120초 붙잡는 것을 찾았습니다. 가입 10건이 겹치면 연결 풀이 비어 주점 주문까지 멈추는 구조였습니다.",
         solution:
-          "DB 는 앞뒤로 잠깐씩만 쓰게 바꿨습니다. 짧은 트랜잭션에서 전화번호 행을 잠그고 변환 횟수를 미리 하나 잡은 뒤, 트랜잭션 밖에서 OpenAI 를 부르고, 실패하면 잡아 둔 횟수를 돌려줍니다. 동시 변환은 세마포어로 12개까지만 받고 자리가 없으면 503 을 돌려줍니다. 연결 풀은 10 에서 24 로 올렸습니다(Railway Postgres 최대 100 안쪽). 문자도 같은 원칙이라 커밋 뒤에 보내고, 전송 실패는 로그만 남기고 신청 저장은 그대로 둡니다. 5월에 문자 실패가 500 으로 올라와 신청까지 깨지던 것을 고친 자리입니다.",
+          "DB 는 앞뒤로 잠깐씩만 쓰게 바꿨습니다. 짧은 트랜잭션에서 전화번호 행을 잠그고 변환 횟수를 미리 하나 잡은 뒤, 트랜잭션 밖에서 OpenAI 를 부르고, 실패하면 잡아 둔 횟수를 돌려줍니다. 동시 변환은 세마포어로 12개까지만 받고 자리가 없으면 503 을 돌려줍니다. 연결 풀은 10 에서 24 로 올렸습니다(Railway Postgres 최대 100 안쪽). 문자도 같은 원칙이라 커밋 뒤에 보내고, 전송 실패는 로그만 남기고 신청 저장은 그대로 둡니다. 5월에는 문자 실패가 500 으로 올라와 저장된 신청이 화면에는 실패로 보였고, 그것을 고친 자리입니다.",
         code: {
           filename: "AiMatchService.java",
           caption:
@@ -2384,7 +2386,7 @@ export const RICH_DATA: Record<string, RichProject> = {
                 {
                   problem: {
                     t: "문자 435통 중 244통이 실패했습니다",
-                    d: "알림 문구에 링크가 붙어 문자가 전부 장문(한 통 45원)으로 나갔고 15:57 에 잔액이 0원이 됐습니다. 전송 실패가 500 에러로 올라와 신청까지 깨졌습니다."
+                    d: "알림 문구에 링크가 붙어 문자가 전부 장문(한 통 45원)으로 나갔고 15:57 에 잔액이 0원이 됐습니다. 전송 실패가 500 에러로 올라와, 신청은 저장됐는데 화면에는 실패로 떴습니다."
                   },
                   fix: {
                     t: "문자 실패와 신청 저장을 분리",
@@ -3062,8 +3064,7 @@ export const RICH_DATA: Record<string, RichProject> = {
       {label: "역할", value: "핵심 루프 설계 · 프론트 · 백엔드 · 실시간 서버"},
       {
         label: "스택",
-        value:
-          "React 19 · TS · TanStack Query · Spring Boot 3.5 · Socket.IO · JWT/OAuth · S3"
+        value: "React 19 · TS · Spring Boot 3.5 · Socket.IO · JWT/OAuth · S3"
       },
       {label: "실행", value: "3-tier(FE:5173 · BE:8080 · Realtime:4001)"}
     ],
@@ -3446,8 +3447,8 @@ export const RICH_DATA: Record<string, RichProject> = {
     architecture: [
       {
         tag: "View",
-        name: "React 19 + TanStack Query",
-        desc: "홈·라운지·랭킹·AI (PWA)"
+        name: "React 19 (PWA)",
+        desc: "홈·라운지·랭킹·AI"
       },
       {
         tag: "API",
@@ -3484,9 +3485,9 @@ export const RICH_DATA: Record<string, RichProject> = {
       },
       {
         area: "서버상태",
-        pick: "TanStack Query",
-        why: "캐시·재검증으로 서버 상태 일원화",
-        alt: "수동 fetch(중복 상태)"
+        pick: "fetch · axios 공통 래퍼",
+        why: "모든 요청에 토큰을 붙이고 401 재발급을 한 곳에서 처리",
+        alt: "TanStack Query(관리자 화면 두 곳과 현재 헬스장 조회에만 도입)"
       },
       {
         area: "AI 검증",
@@ -3540,7 +3541,7 @@ export const RICH_DATA: Record<string, RichProject> = {
     ],
     work: [
       {g: "기획", items: ["기록→성장→커뮤니티 루프", "캐릭터 성장 모델"]},
-      {g: "프론트", items: ["홈·라운지·랭킹·AI 화면", "TanStack Query·PWA"]},
+      {g: "프론트", items: ["홈·라운지·랭킹·AI 화면", "PWA"]},
       {g: "백엔드", items: ["Controller 28개", "JWT/OAuth·S3·PDF"]},
       {g: "실시간", items: ["Socket.IO 라운지 서버", "room 상태 관리"]}
     ],
@@ -3663,7 +3664,6 @@ export const RICH_DATA: Record<string, RichProject> = {
     tech: [
       "React 19",
       "TypeScript",
-      "TanStack Query",
       "Spring Boot 3.5",
       "Socket.IO",
       "JWT/OAuth",
@@ -3727,7 +3727,7 @@ export const RICH_DATA: Record<string, RichProject> = {
           unit: "ms"
         }
       ],
-      note: "맨 아랫줄이 사용자가 기다리는 시간입니다. 목록 막대는 사라지는데 페이지 막대는 절반에서 멈춥니다. 남은 57.5ms 가 인덱스로 못 고치는 count 다. (PostgreSQL 17.4 · 20만 행 · 7회 중앙값)"
+      note: "맨 아랫줄이 한 페이지에 드는 SQL 실행 시간의 합입니다. 목록 막대는 사라지는데 페이지 막대는 절반에서 멈춥니다. 남은 57.5ms 가 인덱스로 못 고치는 count 다. (PostgreSQL 17.4 · 20만 행 · 7회 중앙값)"
     },
     metricsNote:
       // 130자가 넘었다. 지표 넷 바로 아래 — 첫 화면급 자리에서 그 길이는 무겁다.

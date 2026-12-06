@@ -413,9 +413,9 @@ export const skillDetails: SkillDetail[] = [
     // 가 회전을 멈춘 상태(같은 refresh token 유지 + 클라이언트 재발급 단일화)였다.
     // 2026-10-11 `64e41f2` 가 회전을 다시 넣었다: 폐기 후 30초 유예(여러 탭 동시
     // 재발급 허용) · 유예 뒤 재사용은 탈취로 보고 전부 삭제 · DB 에는 해시만 ·
-    // 리프레시는 httpOnly 쿠키로만 · 새벽 정리 · 테스트 5개. 칩과 desc 는 지금 도는
+    // 리프레시는 httpOnly 쿠키로만 · 새벽 정리 · 테스트 5개(2026-12-06 삭제 롤백 수정 + 실제 DB 테스트 2개). 칩과 desc 는 지금 도는
     // 것으로 적는다(2026-10-18). 멈췄다 되살린 전말은 득근득근 항목 본문에 있다.
-    desc: "JWT 인증/인가 · 이중 쿠키 + 유예 창 회전",
+    desc: "JWT 인증/인가 · HttpOnly 쿠키 + 유예 창 회전",
     core: ["JWT"],
     stack: [
       "JWT",
@@ -899,8 +899,8 @@ export const mainProjects: MainProjectCard[] = [
     //    같이 찍혀 있다. 2:1 로 잘려 있어 카드 그림 상자(2.08:1)와도 맞는다.
     image: "/projects/muscleup/v2/home-lobby.webp",
     highlights: [
-      "운동 기록·커뮤니티·AI 코칭을 한 사용자 흐름으로 묶고, Access/Refresh 토큰을 HttpOnly 이중 쿠키로 분리했습니다.",
-      "Refresh Token Rotation 이 동시 재발급에서 로그아웃을 일으켜 2026.04 에 회전을 멈췄다가, 2026.10 에 폐기 후 30초 유예와 재사용 감지를 넣어 회전을 다시 도입했습니다(해시 저장 · HttpOnly 쿠키 전용 · 테스트 5개).",
+      "운동 기록·커뮤니티·AI 코칭을 한 사용자 흐름으로 묶고, Refresh 토큰은 HttpOnly 쿠키로만 주고받고, Access 토큰은 쿠키와 Bearer 헤더 두 경로로 받습니다.",
+      "Refresh Token Rotation 이 동시 재발급에서 로그아웃을 일으켜 2026.04 에 회전을 멈췄다가, 2026.10 에 폐기 후 30초 유예와 재사용 감지를 넣어 회전을 다시 도입했습니다(해시 저장 · HttpOnly 쿠키 전용 · 단위 테스트 5개 · 실제 DB 테스트 2개).",
       "1.0 AWS 배포에서 HTTPS·Mixed Content·CORS credentials 문제를 해결했고(현재는 Railway · Vercel · S3), 1.0 사용자 피드백 4건 중 3건을 2.0 에 반영했습니다."
     ],
     // 링크 순서는 심사자가 누를 확률 순이다 — 돌아가는 서비스가 먼저다.
@@ -1193,11 +1193,11 @@ export const mainProjects: MainProjectCard[] = [
     team: "개인 개발 (풀스택 1인)",
     role: "도메인 설계 · Spring Boot API · React 화면 전부 · 공개 운영",
     // 2026-11-13 저녁: 「화면 19 · 엔드포인트 111」(규모) 대신 운영·검증을 세웠다.
-    // 테스트 98 은 저장소 HEAD(2026-11-11)의 @Test 를 센 값, CI 는 .github/workflows/ci.yml.
+    // 테스트 106 은 저장소 HEAD(2026-11-26)의 @Test 줄을 센 값, CI 는 .github/workflows/ci.yml.
     metrics: [
       {value: "운영 중", label: "mywave.day · 2026.11.10 공개"},
       {value: "137 → 146", label: "공개일 API 검사 통과 (152건)"},
-      {value: "98개", label: "백엔드 테스트 · CI 3잡"}
+      {value: "106개", label: "백엔드 테스트 · CI 3잡"}
     ],
     metricsSource:
       "docs/TROUBLESHOOTING.md(2026-11-10 공개일 점검) · 저장소 @Test 수(2026-11-11, 공개일엔 29 → 41) · .github/workflows/ci.yml",
