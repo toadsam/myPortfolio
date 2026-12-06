@@ -34,6 +34,31 @@ const OUT_PUBLIC = join(root, "public/jeong-jaehun-resume.pdf");
 const OUT_PRIVATE = join(root, "resume/jeong-jaehun-resume.pdf");
 const SRC_MD = join(root, "resume/jeong-jaehun-resume.md");
 const TMP_DIR = join(root, ".tmp/resume-print");
+// `--name 당근` 이면 공개본과 별도로 resume/정재훈_포트폴리오_당근.pdf 를 찍고, 그 사본에만
+// 프로젝트별 기여도를 넣는다(당근 공고가 "이력서에 프로젝트별 기여도 표시"를 요구, 2026-11-29).
+// 퍼센트는 본인이 정한 표기 방식이고, 팀 프로젝트 값은 맡은 범위와 커밋 비율로 잡은 추정이다.
+const NAME_IDX = process.argv.indexOf("--name");
+const NAME = NAME_IDX > 0 ? process.argv[NAME_IDX + 1] : null;
+const OUT_NAMED = NAME ? join(root, `resume/정재훈_포트폴리오_${NAME}.pdf`) : null;
+const CONTRIB = {
+  "village-portfolio": "기여도 100%",
+  muscleup: "기여도 100%",
+  festflow: "기여도 100%",
+  mystock: "기여도 100%",
+  "ajou-indigame": "기여도 100% (개발 전부)",
+  ajouchong: "기여도 2026.04 이후 100% · 2025년 약 30%",
+  aclub: "기여도 약 20% (2025 커밋 48/310 · 2026 프로젝트장)",
+  "sign-language": "기여도 약 30%",
+  tserof: "기여도 약 20%",
+  "otherside-vr": "기여도 약 15% (커밋 25/161)",
+  "monsterpoint-ar": "기여도 약 45% (커밋 51/109)"
+};
+// `--order festflow,muscleup,…` 이면 지원처 사본(`--name`)에서만 대표 프로젝트를 이 id 순서로 싣고,
+// 나머지는 원래 순서대로 「그 밖의 프로젝트」에 둔다(당근 숏폼, 2026-11-29). 공개본 순서는 그대로다.
+const ORDER_IDX = process.argv.indexOf("--order");
+const ORDER = ORDER_IDX > 0 ? process.argv[ORDER_IDX + 1].split(",") : null;
+let showContrib = false;
+const contribOf = p => (showContrib ? CONTRIB[p.id] ?? "" : "");
 
 // ── 데이터 ───────────────────────────────────────────────────────────────────
 // `@/data/resume` 는 ts-loader 가 풀어 준다. 없이 실행하면 여기서 죽으므로
@@ -71,7 +96,10 @@ const esc = s =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 const bare = href => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
-const isExternal = href => /^https?:\/\//.test(href);
+// PR · 커밋 · 코드 파일 링크는 사이트와 같은 규칙(src/lib/codeLinks.ts)으로 뺀다. 본문이 빈 PR 이
+// 종이에 남아 있었다(2026-11-29 당근 지원 때 발견). 저장소 홈 · 서비스 주소는 그대로.
+const {codeLinkOk} = await import("../src/lib/codeLinks.ts");
+const isExternal = href => /^https?:\/\//.test(href) && codeLinkOk(href);
 const join_ = (xs, sep = " · ") => xs.filter(Boolean).join(sep);
 
 /**
@@ -185,6 +213,20 @@ function renderTitle() {
   <p class="title-role">${esc(hero.roleTag)}</p>
   <p class="title-line">${esc(headline)}</p>
 </header>`;
+}
+
+// 2026-11-28 (안랩 지원 때 본인 요청): 포트폴리오 사이트를 만든 의미가 있으려면 PDF 를 연
+// 사람이 첫 화면에서 링크를 보고 바로 눌러야 한다. 이름 바로 아래에 카드 전체가 링크인
+// 상자를 둔다. 문서는 흑백이지만 이 상자만 사이트와 같은 인디고(#4f46e5)를 쓴다.
+// 설명 문장은 사이트에 실제로 있는 것만 적는다(상세 13장 · 구조 지도 · 3D 마을).
+function renderSiteCard() {
+  const site = "https://jaehun.co.kr/";
+  return `<a class="site-card" href="${site}">
+  <span class="site-kicker">포트폴리오 사이트 · 눌러서 열기</span>
+  <span class="site-url">jaehun.co.kr <span class="site-arrow">→</span></span>
+  <span class="site-desc">프로젝트별 상세 페이지와 구조 지도, 직접 만든 3D 마을을 볼 수 있습니다</span>
+</a>
+<p class="site-sub">${link("https://jaehun.co.kr/resume", "이력서 · 프로젝트 상세 jaehun.co.kr/resume")} · ${link(contact.github, "GitHub github.com/toadsam")}</p>`;
 }
 
 function renderProfile(phone) {
@@ -378,7 +420,7 @@ function projectFacts(p, {withRole = true} = {}) {
     [
       [
         "기간·팀",
-        join_([p.period, p.team, withRole ? p.role : "", stateTail(p)])
+        join_([p.period, p.team, contribOf(p), withRole ? p.role : "", stateTail(p)])
       ],
       ["링크", links, true]
     ],
@@ -443,6 +485,7 @@ function renderProjectCompact(p) {
   const role = String(p.role ?? "").split(" — ")[0];
   return oneLine(p.printTitle ?? p.title, [
     p.subtitle,
+    contribOf(p),
     role,
     first ? {h: link(first.href, linkText(first))} : ""
   ]);
@@ -450,8 +493,17 @@ function renderProjectCompact(p) {
 
 function renderPortfolio() {
   // printCompact 는 화면 대표를 종이에서만 축약판으로 내린다(지금 쓰는 항목 없음).
-  const featured = mainProjects.filter(p => p.featured && !p.printCompact);
-  const rest = mainProjects.filter(p => !p.featured || p.printCompact);
+  const ordered = showContrib && ORDER;
+  const featured = ordered
+    ? ORDER.map(id => {
+        const p = mainProjects.find(q => q.id === id);
+        if (!p) throw new Error(`--order 에 없는 프로젝트 id: ${id}`);
+        return p;
+      })
+    : mainProjects.filter(p => p.featured && !p.printCompact);
+  const rest = ordered
+    ? mainProjects.filter(p => !ORDER.includes(p.id))
+    : mainProjects.filter(p => !p.featured || p.printCompact);
   // 소품(`subProjects`)은 싣지 않는다 — 화면 원페이저에 있다.
   return `<section class="part">
   <h1 class="part-title">포트폴리오</h1>
@@ -491,11 +543,24 @@ b { font-weight: 700; }
 p { margin: 0; }
 
 /* 제목 — F-Lab 첫 화면: "이력서:" 한 줄, 이름 한 줄 */
-.title { margin: 4px 0 36px; }
+.title { margin: 0 0 18px; }
 .title-kicker { font-size: 22pt; font-weight: 800; line-height: 1.25; }
-h1 { margin: 0 0 12px; font-size: 30pt; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+h1 { margin: 0 0 6px; font-size: 30pt; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
 .title-role { color: var(--muted); font-size: 10pt; }
 .title-line { margin-top: 4px; color: var(--body); }
+
+/* 포트폴리오 사이트 카드 — 첫 화면에서 가장 먼저 눌리게 */
+.site-card {
+  display: block; margin: 0 0 4px; padding: 12px 18px 11px;
+  border-radius: 10px; background: #4f46e5; color: #fff; text-decoration: none;
+}
+.site-card span { display: block; }
+.site-kicker { font-size: 8.6pt; font-weight: 600; letter-spacing: 0.02em; opacity: 0.85; }
+.site-url { margin-top: 1px; font-size: 22pt; font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
+.site-arrow { display: inline !important; font-weight: 700; }
+.site-desc { margin-top: 3px; font-size: 9.4pt; opacity: 0.92; }
+.site-sub { margin: 0; color: var(--muted); font-size: 9pt; }
+.site-sub a { color: #4f46e5; font-weight: 600; }
 
 /* 라벨 열 절 — 두 열 모두 위에 굵은 줄. 이 줄이 문서의 구분 장치 전부다. */
 .row {
@@ -608,6 +673,7 @@ function renderDocument({phone} = {}) {
 </head>
 <body>
 ${renderTitle()}
+${renderSiteCard()}
 ${renderProfile(phone)}
 ${renderSummary()}
 ${renderEducation()}
@@ -695,6 +761,14 @@ try {
   if (privateHtml) {
     await printPdf(browser, privateHtml, OUT_PRIVATE);
     console.log(`생성: resume/jeong-jaehun-resume.pdf (전화번호 포함)`);
+  }
+  if (OUT_NAMED) {
+    showContrib = true;
+    const namedHtml = renderDocument();
+    showContrib = false;
+    await writeFile(join(TMP_DIR, "named.html"), namedHtml, "utf8");
+    await printPdf(browser, namedHtml, OUT_NAMED);
+    console.log(`생성: ${OUT_NAMED} (기여도 포함)`);
   }
 } finally {
   await browser.close();
