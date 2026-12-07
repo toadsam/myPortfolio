@@ -61,6 +61,11 @@ function Renew({id}: {id: string}) {
   return null;
 }
 
+/** 열린 것을 앞으로. 같은 무리 안의 원래 순서는 지킨다(Array.sort 는 안정 정렬). */
+function byOpen<T>(list: readonly T[], open: (x: T) => boolean): T[] {
+  return [...list].sort((a, b) => Number(open(b)) - Number(open(a)));
+}
+
 // 사이드 프로젝트 중 상세 페이지가 있는 것. 제목이 그 상세로 간다.
 const SUB_DETAIL: Record<string, string> = {
   DarkLab: "darklab",
@@ -74,13 +79,16 @@ import {
   CHIPS,
   EDU_HOW,
   NUMS,
+  OPEN_SUBS,
   OTHERS,
+  PAUSE_NOTE,
   SHORT,
   SKILL_ROWS,
   TILES,
   WORK,
   detailHref,
-  img
+  img,
+  isOpenProject
 } from "./resumeV2Data";
 import {ResumeV2Motion} from "./ResumeV2Motion";
 import "./resumeV2.css";
@@ -602,11 +610,21 @@ export function ResumeV2() {
             겪은 불편에서 시작한 프로젝트
           </h2>
           <p className="sec-p rv">
-            타일을 누르면 그 프로젝트의 상세 페이지로 갑니다.
+            열린 타일을 누르면 그 프로젝트의 상세 페이지로 갑니다.
           </p>
+          {/* 2026-12-07 본인 결정. 회색 카드를 왜 닫았는지 먼저 말한다. 문구는 PAUSE_NOTE 한 곳. */}
+          <div className="pause-note rv" role="note">
+            <b>{PAUSE_NOTE.title}</b>
+            {PAUSE_NOTE.body.map(line => (
+              <p key={line}>{line}</p>
+            ))}
+            <p className="pause-promise">{PAUSE_NOTE.promise}</p>
+            <p className="pause-open">{PAUSE_NOTE.open}</p>
+          </div>
           <div className="tiles sec-body">
             {TILES.map(t => {
-              const className = `ptile${t.w ? ` w${t.w}` : ""} rv`;
+              const open = isOpenProject(t.id);
+              const className = `ptile${t.w ? ` w${t.w}` : ""}${open ? "" : " is-paused"} rv`;
               const style = t.i ? cv({"--i": t.i}) : undefined;
               const inner = (
                 <>
@@ -618,10 +636,16 @@ export function ResumeV2() {
                     <Kinds id={t.id} />
                     <span className="ph3" role="heading" aria-level={3}>
                       {t.title}{" "}
-                      <span className={t.badgeOn ? "badge on" : "badge"}>
-                        {t.badge}
-                      </span>
-                      <Renew id={t.id} />
+                      {open ? (
+                        <>
+                          <span className={t.badgeOn ? "badge on" : "badge"}>
+                            {t.badge}
+                          </span>
+                          <Renew id={t.id} />
+                        </>
+                      ) : (
+                        <span className="pause-tag">{PAUSE_NOTE.tag}</span>
+                      )}
                     </span>
                     <span className="short">
                       {SHORT[t.id] ??
@@ -637,6 +661,18 @@ export function ResumeV2() {
               // 타일은 전부 상세로 바로 간다(2026-11-13, 여섯 상세가 다 채워진 뒤 본인 결정).
               // 제자리 판(data-open)은 "대표 프로젝트" 카드의 옛 데이터·칩에서만 쓴다.
               // a[data-detail] 은 Motion 의 클릭 처리에서 라우터로 옮긴다.
+              // 닫아 둔 프로젝트는 링크가 아니라 div 다(누를 곳이 없다는 것을 보조기기에도 알린다).
+              if (!open)
+                return (
+                  <div
+                    className={className}
+                    style={style}
+                    aria-disabled="true"
+                    key={t.id}
+                  >
+                    {inner}
+                  </div>
+                );
               return (
                 <a
                   className={className}
@@ -659,48 +695,84 @@ export function ResumeV2() {
             대표 프로젝트
           </h2>
           <p className="sec-p rv">
-            위 여섯과 함께 이력서에 적은 프로젝트입니다. 카드를 누르면 상세로
-            갑니다.
+            이력서에 적은 프로젝트입니다. 카드를 누르면 상세로 갑니다. 회색
+            카드는 다시 공부하는 중입니다.
           </p>
           <div className="others sec-body">
-            {/* img 키가 RICH_DATA 의 id 와 같다. 카드도 상세로 바로 간다(2026-11-13). */}
-            {OTHERS.map((o, i) => (
-              <a
-                className="other rv"
-                href={detailHref(o.img)}
-                data-detail=""
-                style={cv({"--i": i})}
-                key={o.title}
-              >
-                <img src={img(o.img)} alt="" loading="lazy" decoding="async" />
-                <Kinds id={o.img} />
-                <b>
-                  {o.title} <Renew id={o.img} />
-                </b>
-                <span>{o.desc}</span>
-              </a>
-            ))}
+            {/* img 키가 RICH_DATA 의 id 와 같다. 열린 카드만 상세로 가고, 열린 것을 앞에 둔다. */}
+            {byOpen(OTHERS, o => isOpenProject(o.img)).map((o, i) => {
+              const open = isOpenProject(o.img);
+              const inner = (
+                <>
+                  <img
+                    src={img(o.img)}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <Kinds id={o.img} />
+                  <b>
+                    {o.title}{" "}
+                    {open ? (
+                      <Renew id={o.img} />
+                    ) : (
+                      <i className="pause-tag">{PAUSE_NOTE.tag}</i>
+                    )}
+                  </b>
+                  <span>{o.desc}</span>
+                </>
+              );
+              return open ? (
+                <a
+                  className="other rv"
+                  href={detailHref(o.img)}
+                  data-detail=""
+                  style={cv({"--i": i})}
+                  key={o.title}
+                >
+                  {inner}
+                </a>
+              ) : (
+                <div
+                  className="other is-paused rv"
+                  style={cv({"--i": i})}
+                  aria-disabled="true"
+                  key={o.title}
+                >
+                  {inner}
+                </div>
+              );
+            })}
           </div>
           {/* 사이드 프로젝트 — 옛 이력서(ResumeMode)의 "사이드 프로젝트" 절. 접힌 목록(거절) → 큰 카드 격자(거절:
               "대표 프로젝트보다 훨씬 작아야지") → 작은 줄 카드(2026-11-13 저녁). 썸네일 44px + 제목 + 한 줄.
               그림 없는 넷은 첫 글자 판. 상세가 있는 것(DarkLab·아주분투)은 상세로, 나머지는 첫 링크로 간다. */}
           <h3 className="subs-h rv" id="h-subs">
             사이드 프로젝트{" "}
-            <small>{subProjects.length}개 · 수업·해커톤·개인 실험</small>
+            <small>
+              {subProjects.length}개 · 수업·해커톤·개인 실험 · 회색은 다시
+              공부하는 중
+            </small>
           </h3>
           <div className="subs sec-body" aria-labelledby="h-subs">
-            {subProjects.map((s, i) => {
+            {byOpen(subProjects, s => OPEN_SUBS.has(s.title)).map((s, i) => {
+              // 2026-12-08: 게임만 열고(OPEN_SUBS) 나머지는 링크와 상세를 걸지 않는다.
               const detail = SUB_DETAIL[s.title];
-              const first = s.links[0];
-              const href = detail ? detailHref(detail) : first?.href;
+              const paused = !OPEN_SUBS.has(s.title);
+              const first = paused ? undefined : s.links[0];
+              const href = paused
+                ? undefined
+                : detail
+                  ? detailHref(detail)
+                  : first?.href;
               const ext = !detail && !!first;
               const linkProps = ext
                 ? {target: "_blank", rel: "noreferrer"}
                 : {"data-detail": ""};
-              const rest = detail ? s.links : s.links.slice(1);
+              const rest = paused ? [] : detail ? s.links : s.links.slice(1);
               return (
                 <article
-                  className="sub rv"
+                  className={paused ? "sub is-paused rv" : "sub rv"}
                   style={cv({"--i": i})}
                   key={s.title}
                 >

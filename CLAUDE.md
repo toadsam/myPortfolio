@@ -578,6 +578,17 @@ Ambient mood is separate from category: `atmosphere.ts` maps project id → `Amb
 - 재는 스크립트는 세션 스크래치패드에만 있다. 방법: Playwright 로 `/resume` 을 열고 타일을 눌러 `MutationObserver` 로 `.pd4, .mu4` 가
   생기는 때를 잡고, `PerformanceObserver` 의 `longtask` 와 누른 뒤의 요청 종류를 같이 적는다.
 
+### 닫아 둔 프로젝트 (2026-12-08, 본인 결정)
+
+본인이 「AI 를 활용한 게 아니라 의존했다」고 판단해, 구현을 제 말로 끝까지 설명할 수 있는 프로젝트만 `/resume` 에서 연다. 다시 공부하고 본인 기준으로 고친 뒤 하나씩 연다. 결심 자체가 본인 것이므로 문구와 범위를 임의로 바꾸지 않는다.
+
+- **열린 것**: AjouFesta · 득근득근 · 총학생회 웹, 그리고 게임 전부(TSEROF · OTHERSIDE VR · Monsterpoint AR · 아주대탐험 · DarkLab · 아주분투, 사이드 게임 12개). 본인이 「게임은 스스로 했다」고 해서 열었다. **닫힌 것**: 마을 · aClub · MyWave · 수어링고, 게임이 아닌 사이드 셋(codebase-anatomy · Ajou Campus Foodmap · MOVYDICK).
+- 판단 목록은 `resumeV2Data.ts` 의 `OPEN_IDS`(RICH_DATA id)와 `OPEN_SUBS`(사이드 제목) 두 곳뿐이다. 다시 열 때 여기에 더한다. 본문 데이터는 지우지 않았다.
+- 닫힌 카드는 링크가 아닌 `div.is-paused`(회색 · 「다시 공부 중」), 열린 것이 앞에 온다(`byOpen`). 30초 요약은 열린 것만. 닫힌 상세 주소로 바로 오면 `/resume/[id]/page.tsx` 가 `PausedDetail` 을 그린다.
+- 안내 문구는 `PAUSE_NOTE` 한 곳(마주한 것 → 그래서 한 것 → 다짐 → 지금 열린 것). 「취업을 준비하며 겉보기만 번지르르한…」과 다짐 문단은 본인 말이라 평서체 · 격언 금지 규칙으로 고치지 않는다.
+- 맨 위 숫자 칸(aClub 3,500 · 마을 테스트 375)은 본인이 그대로 두기로 했다.
+- **아직 그대로인 곳**: 마을 안 이력서와 전시실, 두꺼비 말뭉치(닫힌 프로젝트도 답한다), 이력서 PDF, 「구조 한눈에 보기」 정적 페이지(`/resume/<id>/structure`, 버튼은 닫힌 상세에 있어 안 보이지만 주소로는 열린다).
+
 ### 「구조 한눈에 보기」 페이지 (2026-11-16)
 
 상세 머리의 첫 버튼 다음에 「구조 한눈에 보기」가 붙고 `/resume/<id>/structure` 로 간다. 본인이 프로젝트마다 따로 만든 한 장짜리 구조 안내(claude.ai 아티팩트)를 사이트 안에 그대로 넣은 것이다. 지금은 MyWave(`mystock`) · 득근득근(`muscleup`) · AjouFesta(`festflow`) · 마을(`village-portfolio`) · 수어링고(`sign-language`) 다섯 장이고, 나머지 프로젝트도 같은 방식으로 받기로 했다. 앞의 셋은 본인이 만든 것을 옮겼고, 마을 것은 이 저장소에서 만든다(아래 마지막 항목).

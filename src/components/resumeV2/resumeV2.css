@@ -2250,3 +2250,89 @@
 .rv2 #projects {
   scroll-margin-top: 70px;
 }
+
+/* ── 닫아 둔 프로젝트 (2026-12-07 본인 결정) ─────────────────────────────
+   구현을 제 말로 설명할 수 있는 세 개만 열고 나머지는 회색으로 둔다. 판단 목록은
+   resumeV2Data 의 OPEN_IDS, 문구는 PAUSE_NOTE. 안내 상자는 숨기지 않고 바로 읽힌다. */
+.rv2 .pause-note {
+  margin: 0 0 22px;
+  padding: 20px 24px;
+  border-radius: 24px;
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+.rv2 .pause-note b {
+  display: block;
+  font-size: 17px;
+  font-weight: 900;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+.rv2 .pause-note p {
+  margin: 0;
+}
+.rv2 .pause-note p + p {
+  margin-top: 6px;
+}
+/* 다짐 문단: 안내 상자 안에서 한 번 끊어 읽히게 선을 두고 진하게 */
+.rv2 .pause-note .pause-promise {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(79, 70, 229, 0.18);
+  font-weight: 800;
+  color: var(--accent);
+}
+.rv2 .pause-note .pause-open {
+  margin-top: 8px;
+  font-weight: 800;
+}
+.rv2 .pause-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: none;
+  color: var(--sub);
+  box-shadow: inset 0 0 0 1.5px var(--sub);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+/* .other span 이 display:block 이라 그 안의 꼬리표는 i 로 두었다 */
+.rv2 .other .pause-tag {
+  padding: 2px 9px;
+  margin-left: 2px;
+}
+.rv2 .is-paused {
+  cursor: default;
+}
+.rv2 .ptile.is-paused,
+.rv2 .ptile.is-paused:hover,
+.rv2 .ptile.is-paused:active,
+.rv2 .other.is-paused,
+.rv2 .other.is-paused:hover {
+  transform: none;
+  box-shadow: none;
+}
+.rv2 .ptile.is-paused img,
+.rv2 .ptile.is-paused:hover img,
+.rv2 .other.is-paused img,
+.rv2 .other.is-paused:hover img,
+.rv2 .sub.is-paused .sub-pic {
+  transform: none;
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.rv2 .ptile.is-paused .shine {
+  display: none;
+}
+.rv2 .ptile.is-paused .body,
+.rv2 .other.is-paused b,
+.rv2 .other.is-paused span,
+.rv2 .other.is-paused .kinds,
+.rv2 .sub.is-paused .sub-body {
+  opacity: 0.6;
+}

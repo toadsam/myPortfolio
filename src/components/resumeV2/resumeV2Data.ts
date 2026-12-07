@@ -216,6 +216,62 @@ export const LINKS: Record<string, [string, string][]> = {
 for (const k of Object.keys(LINKS))
   LINKS[k] = LINKS[k].filter(x => codeLinkOk(x[1]));
 
+/**
+ * 2026-12-07 본인 결정: 구현을 제 말로 끝까지 설명할 수 있는 프로젝트만 연다.
+ * 나머지는 카드를 회색으로 두고 상세로 가지 않는다(상세 주소로 바로 들어오면 안내 화면).
+ * 다시 공부하고 본인 기준으로 고친 뒤 여기에 id 를 더하면 열린다. id 는 RICH_DATA 기준.
+ */
+export const OPEN_IDS: ReadonlySet<string> = new Set([
+  "festflow",
+  "muscleup",
+  "ajouchong",
+  // 2026-12-08 본인: 게임 프로젝트는 전부 스스로 만든 것이라 연다.
+  "tserof",
+  "otherside-vr",
+  "monsterpoint-ar",
+  "ajou-indigame",
+  "darklab",
+  "ajou-adventure"
+]);
+export const isOpenProject = (id: string) =>
+  OPEN_IDS.has(id === "village" ? "village-portfolio" : id);
+
+/**
+ * 사이드 프로젝트 중 여는 것(제목 기준, resume.ts subProjects). 게임 열둘이고,
+ * 닫힌 것은 codebase-anatomy · Ajou Campus Foodmap · MOVYDICK 셋이다.
+ */
+export const OPEN_SUBS: ReadonlySet<string> = new Set([
+  "DarkLab",
+  "아주분투",
+  "고양이로부터 지켜라",
+  "루탄의 카드 게임",
+  "내 꿈이 현실의 버그에 침식당하기 시작해서 위험해",
+  "스파르타 던전 배틀 (Text 게임)",
+  "Fossil Runner",
+  "NovelKub",
+  "time rewinder",
+  "불빛아래",
+  "경복궁을 지켜라",
+  "페스트러너"
+]);
+
+/**
+ * 회색 카드 위에 붙는 안내. 문구는 본인이 정한다(2026-12-08 본인 말을 받아 정리).
+ * 순서: 마주한 것 → 그래서 한 것 → 다짐 → 지금 열린 것. 다짐 문단은 본인 목소리라
+ * 다른 화면의 "격언 금지" 규칙으로 고치지 않는다.
+ */
+export const PAUSE_NOTE = {
+  title: "회색 카드는 잠시 내려 두었습니다",
+  body: [
+    "취업을 준비하며 겉보기만 번지르르한 제 모습을 마주했습니다. 저는 AI 를 활용한 것이 아니라 AI 에 의존하고 있었습니다.",
+    "회색으로 표시한 프로젝트는 AI 코딩 도구에 크게 기대어 만들었고, 지금의 저는 그 구현을 제 말로 끝까지 설명하지 못합니다. 그래서 상세 페이지를 닫아 두었습니다. 기초부터 다시 공부하고, 제 기준으로 다시 고친 뒤에 하나씩 열겠습니다."
+  ],
+  promise:
+    "부족한 지금의 모습을 숨기지 않겠습니다. 누구보다 열심히 배우고, 정직하고 성실하게 개발하겠습니다. 개발에 대한 열정만큼은 자신 있습니다.",
+  open: "지금 열어 둔 프로젝트는 AjouFesta, 득근득근, 아주대 총학생회 웹과 제가 직접 만든 게임들입니다.",
+  tag: "다시 공부 중"
+};
+
 /** 상세 주소. 마을만 id 가 다르다 */
 export const detailHref = (id: string) =>
   `/resume/${id === "village" ? "village-portfolio" : id}`;
@@ -283,18 +339,8 @@ export const TILES: {
     keyLabel: "축제 주간 방문자"
   },
   {
-    id: "village",
-    w: 5,
-    title: "AI 포트폴리오 마을",
-    badge: "운영중",
-    badgeOn: true,
-    key: "215 KB",
-    keyLabel: "첫 화면 JS · 3D 모델 0개"
-  },
-  {
     id: "muscleup",
     w: 7,
-    i: 1,
     title: "득근득근 (MuscleUp)",
     badge: "운영중",
     badgeOn: true,
@@ -303,21 +349,31 @@ export const TILES: {
     direct: true
   },
   {
-    id: "aclub",
-    title: "aClub",
-    badge: "완료",
-    badgeOn: false,
-    key: "3,500",
-    keyLabel: "활성 사용자"
-  },
-  {
     id: "tserof",
+    w: 5,
     i: 1,
     title: "TSEROF",
     badge: "출시",
     badgeOn: false,
     key: "Steam",
     keyLabel: "스토어 출시"
+  },
+  {
+    id: "village",
+    title: "AI 포트폴리오 마을",
+    badge: "운영중",
+    badgeOn: true,
+    key: "215 KB",
+    keyLabel: "첫 화면 JS · 3D 모델 0개"
+  },
+  {
+    id: "aclub",
+    i: 1,
+    title: "aClub",
+    badge: "완료",
+    badgeOn: false,
+    key: "3,500",
+    keyLabel: "활성 사용자"
   }
 ];
 
