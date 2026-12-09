@@ -11,8 +11,6 @@ import {notFound} from "next/navigation";
 import {RICH_DATA} from "@/components/ui/project-viewers/richContent/data";
 import {MuscleupDetail} from "@/components/resumeV2/detail/MuscleupDetail";
 import {ProjectDetailV4} from "@/components/resumeV2/detail/ProjectDetailV4";
-import {PausedDetail} from "@/components/resumeV2/detail/PausedDetail";
-import {isOpenProject} from "@/components/resumeV2/resumeV2Data";
 import {projects} from "@/data/projects";
 
 type Params = {id: string};
@@ -64,8 +62,6 @@ export default async function ProjectDetailPage({
 }) {
   const {id} = await params;
   if (!RICH_DATA[id]) notFound();
-  // 2026-12-07: 닫아 둔 프로젝트는 본문 대신 이유를 보여 준다(resumeV2Data 의 OPEN_IDS).
-  if (!isOpenProject(id)) return <PausedDetail title={projectTitle(id)} />;
   // 득근득근은 이야기 배치(story)로 그린다. 옛 배치는 story 를 빼면 그대로 나온다.
   if (id === "muscleup") return <MuscleupDetail story />;
   return <ProjectDetailV4 id={id} />;

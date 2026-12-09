@@ -25,7 +25,6 @@ import {
   SHORT,
   SUM_LINE,
   detailHref,
-  isOpenProject,
   img,
   type V2Project
 } from "./resumeV2Data";
@@ -615,7 +614,7 @@ export function ResumeV2Motion({name, sumMeta, email, pdf}: Props) {
         ).join("") +
         "</div>" +
         '<div class="s-list">' +
-        PROJECTS.filter(p => isOpenProject(p.id)).map(
+        PROJECTS.map(
           p =>
             '<button type="button" class="s-item" data-open="' +
             p.id +
