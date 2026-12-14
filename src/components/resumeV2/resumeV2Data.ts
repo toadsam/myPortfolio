@@ -470,6 +470,12 @@ export const EDU_HOW: Record<string, string> = {
 export const AWARDS: {when: string; logo: string; what: string; how: string}[] =
   [
     {
+      when: "2026.12.10 · 수상",
+      logo: "/logos/ajou.png",
+      what: "2026-2 AJOU SOFTCON 캡스톤디자인 개발 부문 우수상",
+      how: "아주대학교 · 팀 수어링고"
+    },
+    {
       when: "2026.03.16 · 수료",
       logo: "/logos/blaybus.png",
       what: "혁신 아이디어 MVP 기획 공모전(Zero to One)",
