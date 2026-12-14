@@ -5191,9 +5191,18 @@
    "title": "정재훈",
    "section": "수상",
    "href": "/resume",
+   "text": "종류(수상 또는 수료): 수상\n이름: 2026-2 AJOU SOFTCON 캡스톤디자인 개발 부문 우수상\n주최: 아주대학교\n받은 날: 2026.12.10\n팀: 수어링고 (4인)\n이어진 프로젝트: 수어링고 (구 수어지교)",
+   "hash": "1b97fdbd886eacf3",
+   "id": "profile-560"
+  },
+  {
+   "project": "profile",
+   "title": "정재훈",
+   "section": "수상",
+   "href": "/resume",
    "text": "종류(수상 또는 수료): 수료\n이름: 혁신 아이디어 MVP 기획 공모전(Zero to One) 수료\n주최: 블레이버스 주최\n받은 날: 2026.03.16\n팀: 득근득근\n이어진 프로젝트: 득근득근 (MuscleUp)",
    "hash": "fd03be872fc4b78b",
-   "id": "profile-560"
+   "id": "profile-561"
   },
   {
    "project": "profile",
@@ -5202,7 +5211,7 @@
    "href": "/resume",
    "text": "종류(수상 또는 수료): 수상\n이름: 비즈니스 아이디어 공모전 우수상\n주최: 스타트업코드 · 블레이버스 주최\n받은 날: 2025.05.14\n팀: 데모션 (3인)",
    "hash": "e3322596256c3918",
-   "id": "profile-561"
+   "id": "profile-562"
   },
   {
    "project": "profile",
@@ -5211,7 +5220,7 @@
    "href": "/resume",
    "text": "종류(수상 또는 수료): 수상\n이름: 2024 동계 모각소 장려상\n주최: 아주대학교 SW융합교육원\n받은 날: 2025.03\n팀: 현재민보 (4인)",
    "hash": "89aaddcaaf5a8f43",
-   "id": "profile-562"
+   "id": "profile-563"
   },
   {
    "project": "profile",
@@ -5220,16 +5229,16 @@
    "href": "/resume",
    "text": "종류(수상 또는 수료): 수상\n이름: 미디어데이 미디어 시제품 콘텐츠 경진대회 우수상 (디지털미디어학과장상)\n주최: 아주대학교 디지털미디어학과\n받은 날: 2024.12.05\n팀: 정재훈 · 이민훈 (2인)\n이어진 프로젝트: 아주대탐험",
    "hash": "bb340e5b455c4b25",
-   "id": "profile-563"
+   "id": "profile-564"
   },
   {
    "project": "profile",
    "title": "정재훈",
    "section": "수상",
    "href": "/resume",
-   "text": "2026.03.16 · 수료 · 혁신 아이디어 MVP 기획 공모전(Zero to One) · 블레이버스 주최 · 팀 득근득근\n2025.05.14 · 수상 · 비즈니스 아이디어 공모전 우수상 · 스타트업코드 · 블레이버스 주최\n2025.03 · 수상 · 2024 동계 모각소 장려상 · 아주대학교 SW융합교육원\n2024.12.05 · 수상 · 미디어데이 미디어 시제품 콘텐츠 경진대회 우수상 · 아주대학교 디지털미디어학과",
-   "hash": "6fca1550e5379dd4",
-   "id": "profile-564"
+   "text": "2026.12.10 · 수상 · 2026-2 AJOU SOFTCON 캡스톤디자인 개발 부문 우수상 · 아주대학교 · 팀 수어링고\n2026.03.16 · 수료 · 혁신 아이디어 MVP 기획 공모전(Zero to One) · 블레이버스 주최 · 팀 득근득근\n2025.05.14 · 수상 · 비즈니스 아이디어 공모전 우수상 · 스타트업코드 · 블레이버스 주최\n2025.03 · 수상 · 2024 동계 모각소 장려상 · 아주대학교 SW융합교육원\n2024.12.05 · 수상 · 미디어데이 미디어 시제품 콘텐츠 경진대회 우수상 · 아주대학교 디지털미디어학과",
+   "hash": "94c2186c8f7625ed",
+   "id": "profile-565"
   },
   {
    "project": "profile",
@@ -5238,7 +5247,7 @@
    "href": "/resume",
    "text": "자격증: 정보처리기사\n발급 기관: 한국산업인력공단\n구분: 국가기술자격\n취득일: 2026.09.11",
    "hash": "6e4699f3322e0542",
-   "id": "profile-565"
+   "id": "profile-566"
   },
   {
    "project": "profile",
@@ -5247,7 +5256,7 @@
    "href": "/resume",
    "text": "자격증: SQL 개발자 (SQLD)\n발급 기관: 한국데이터산업진흥원\n구분: 국가공인\n취득일: 2026.09.11",
    "hash": "bb79f7a651e0b013",
-   "id": "profile-566"
+   "id": "profile-567"
   },
   {
    "project": "profile",
@@ -5256,7 +5265,7 @@
    "href": "/resume",
    "text": "Sign-Language\nAjou_MuscleUp\nAlgorithm\nTypeScript\nJava\nJavaScript\nC++\nC#\n코딩 테스트 문제 풀이 기록\nBaekjoonHub 로 백준 풀이를 자동 커밋해, C++ 문제 풀이 기록을 꾸준히 쌓고 있습니다.\n개발 기록 · 개발 중 인상 깊었던 문제와 배운 점, 그날의 고민을 짧게 정리합니다.\n개발 개념과 구조 학습 정리 · 핵심 개념과 구조를 중심으로 학습 내용을 정리합니다.",
    "hash": "81c7311ee9765c27",
-   "id": "profile-567"
+   "id": "profile-568"
   },
   {
    "project": "profile",
@@ -5265,7 +5274,7 @@
    "href": "/resume",
    "text": "소통 · 운영 문의와 이용 지표를 확인해 개선할 항목을 정했습니다.",
    "hash": "3be4a2697bf767da",
-   "id": "profile-568"
+   "id": "profile-569"
   },
   {
    "project": "profile",
@@ -5274,7 +5283,7 @@
    "href": "/resume",
    "text": "협력 · 팀 프로젝트에서 담당 기능을 구현하고 출시했습니다.",
    "hash": "06e9b247a5b17b96",
-   "id": "profile-569"
+   "id": "profile-570"
   },
   {
    "project": "profile",
@@ -5283,7 +5292,7 @@
    "href": "/resume",
    "text": "성실 · 알고리즘 문제 풀이를 저장소에 기록하고 있습니다.",
    "hash": "974b77b2453d47ce",
-   "id": "profile-570"
+   "id": "profile-571"
   },
   {
    "project": "profile",
@@ -5292,7 +5301,7 @@
    "href": "/resume",
    "text": "도전 · 웹 외에 Unity AR·VR 프로젝트와 수어 학습 앱도 개발했습니다.",
    "hash": "287174ef8e036470",
-   "id": "profile-571"
+   "id": "profile-572"
   },
   {
    "project": "profile",
@@ -5301,7 +5310,7 @@
    "href": "/resume",
    "text": "협업/인턴/프로젝트 제안 모두 환영합니다. 가장 빠른 연락은 이메일로 부탁드립니다.\ntoadsam@naver.com",
    "hash": "68f5a109e7f3ed1c",
-   "id": "profile-572"
+   "id": "profile-573"
   }
  ]
 }
