@@ -1146,6 +1146,9 @@
   .rv2 .ptile.w5 {
     grid-column: span 5;
   }
+  .rv2 .ptile.w4 {
+    grid-column: span 4;
+  }
   .rv2 .ptile img {
     aspect-ratio: auto;
     height: 250px;
@@ -1155,7 +1158,7 @@
     align-items: start;
   }
   .rv2 .others {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .rv2 .contact {
     padding: 64px 30px;
@@ -2204,8 +2207,8 @@
   padding-top: 7px;
 }
 
-/* 위 타일 여섯은 다섯이 Web Service 라 종류가 구분이 안 된다. 강조를 성격으로 옮긴다:
-   종류는 조용한 테두리, 성격을 채운다. 아래 대표 카드 다섯은 종류가 서로 달라 그대로 둔다. */
+/* 위 타일 다섯은 대부분 Web Service 라 종류가 구분이 안 된다. 강조를 성격으로 옮긴다:
+   종류는 조용한 테두리, 성격을 채운다. 아래 대표 카드 여섯은 종류가 서로 달라 그대로 둔다. */
 .rv2 .ptile .kind {
   background: transparent;
   color: var(--sub);

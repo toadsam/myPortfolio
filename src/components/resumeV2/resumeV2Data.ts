@@ -29,7 +29,7 @@ export const IMG: Record<string, string> = {
   "muscleup-2": "/projects/muscleup/v2/character.webp",
   "muscleup-3": "/projects/muscleup/v2/lounge.webp",
   "muscleup-4": "/projects/muscleup/v2/inbody.webp",
-  mystock: "/projects/mystock.webp",
+  mystock: "/projects/mystock/m-hero.webp",
   "otherside-vr": "/projects/otherside-vr.webp",
   // 2026-11-15: 옛 그림에는 「수어지교」가 크게 적혀 있다. 상세 머리와 같은 새 화면 보드로.
   "sign-language": "/projects/sign-language/v2/card.webp",
@@ -244,15 +244,15 @@ export const NUMS: [string, string, string, string][] = [
 export const SHORT: Record<string, string> = {
   ajouchong: "물품이 남았는지 몰라 학생회실까지 와야 했습니다.",
   festflow: "신청 상한이 없어 문자 244통이 실패했습니다.",
-  village: "소개만 읽으려 해도 3D 모델 87개를 받아야 했습니다.",
   muscleup: "1.0 사용자에게서 피드백 4건을 받았습니다.",
-  aclub: "동아리 정보가 여러 채널에 흩어져 있었습니다."
+  mystock: "소비 기록 하나를 지우면 고칠 숫자가 네 곳이었습니다."
 };
 
-/** 프로젝트 타일. w 는 데스크톱 12칸 중 차지하는 폭 */
+/** 프로젝트 타일 다섯(7+5 / 4+4+4). w 는 데스크톱 12칸 중 차지하는 폭.
+ *  2026-12-17 본인 요청으로 마을과 aClub 을 아래 OTHERS 로 내리고 MyWave 를 올렸다. */
 export const TILES: {
   id: string;
-  w?: 7 | 5;
+  w?: 7 | 5 | 4;
   i?: number;
   title: string;
   badge: string;
@@ -264,13 +264,14 @@ export const TILES: {
   direct?: boolean;
 }[] = [
   {
-    id: "ajouchong",
+    id: "muscleup",
     w: 7,
-    title: "아주대 총학생회 웹",
+    title: "득근득근 (MuscleUp)",
     badge: "운영중",
     badgeOn: true,
-    key: "12,314",
-    keyLabel: "검색 노출"
+    key: "3 / 4",
+    keyLabel: "반영한 사용자 피드백",
+    direct: true
   },
   {
     id: "festflow",
@@ -283,36 +284,28 @@ export const TILES: {
     keyLabel: "축제 주간 방문자"
   },
   {
-    id: "village",
-    w: 5,
-    title: "AI 포트폴리오 마을",
+    id: "ajouchong",
+    w: 4,
+    title: "아주대 총학생회 웹",
     badge: "운영중",
     badgeOn: true,
-    key: "215 KB",
-    keyLabel: "첫 화면 JS · 3D 모델 0개"
+    key: "12,314",
+    keyLabel: "검색 노출"
   },
   {
-    id: "muscleup",
-    w: 7,
+    id: "mystock",
+    w: 4,
     i: 1,
-    title: "득근득근 (MuscleUp)",
+    title: "MyWave",
     badge: "운영중",
     badgeOn: true,
-    key: "3 / 4",
-    keyLabel: "반영한 사용자 피드백",
-    direct: true
-  },
-  {
-    id: "aclub",
-    title: "aClub",
-    badge: "완료",
-    badgeOn: false,
-    key: "3,500",
-    keyLabel: "활성 사용자"
+    key: "106개",
+    keyLabel: "백엔드 테스트 · CI"
   },
   {
     id: "tserof",
-    i: 1,
+    w: 4,
+    i: 2,
     title: "TSEROF",
     badge: "출시",
     badgeOn: false,
@@ -323,9 +316,14 @@ export const TILES: {
 
 export const OTHERS: {img: string; title: string; desc: string}[] = [
   {
-    img: "mystock",
-    title: "MyStock-Desk / MyWave",
-    desc: "운영 중인 개인 재무 웹앱 · 테스트 106개 · CI · 검사받는 AI 코치"
+    img: "village",
+    title: "AI 포트폴리오 마을",
+    desc: "이력서를 3D 마을로 만든 웹 · FastAPI 서버 · 첫 화면 JS 215KB"
+  },
+  {
+    img: "aclub",
+    title: "aClub",
+    desc: "흩어진 동아리 정보를 모은 모집 서비스 · 활성 사용자 3,500"
   },
   {
     img: "sign-language",

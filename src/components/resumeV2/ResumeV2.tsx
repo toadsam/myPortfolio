@@ -653,17 +653,17 @@ export function ResumeV2() {
         </section>
 
         <section className="wrap" aria-labelledby="h-other">
-          {/* 위 여섯 타일과 같은 무게의 대표 프로젝트 다섯. "그 밖의"는 본인이 거절("여기가 훨씬 더 중요한
+          {/* 위 다섯 타일과 같은 무게의 대표 프로젝트 여섯. "그 밖의"는 본인이 거절("여기가 훨씬 더 중요한
               대표 프로젝트야", 2026-11-13). 사이드 프로젝트는 그 아래 한참 작게 간다. */}
           <h2 className="sec-h rv" id="h-other">
             대표 프로젝트
           </h2>
           <p className="sec-p rv">
-            위 여섯과 함께 이력서에 적은 프로젝트입니다. 카드를 누르면 상세로
+            위 다섯과 함께 이력서에 적은 프로젝트입니다. 카드를 누르면 상세로
             갑니다.
           </p>
           <div className="others sec-body">
-            {/* img 키가 RICH_DATA 의 id 와 같다. 카드도 상세로 바로 간다(2026-11-13). */}
+            {/* img 키가 상세 id 와 같다(village 만 detailHref 가 바꾼다). 카드도 상세로 바로 간다(2026-11-13). */}
             {OTHERS.map((o, i) => (
               <a
                 className="other rv"
