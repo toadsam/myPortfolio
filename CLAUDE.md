@@ -51,6 +51,8 @@ pytest                                 # backend/tests/ — pure-logic unit test
 
 There is no lint script and no JS/TS test runner in this repo currently — don't assume `npm test` exists. Python has a small `pytest` suite under `backend/tests/` covering pure business logic only (village state derivation, NPC canon/relation mapping, relationship affinity); it doesn't cover FastAPI routes, OpenAI-calling code paths, or the frontend.
 
+`next dev` 의 Turbopack 디스크 캐시는 `next.config.mjs` 의 `experimental.turbopackFileSystemCacheForDev: false` 로 꺼 두었다(2026-12-20). Next 16 은 이 캐시를 기본으로 켜고 오래된 조각을 지우지 않아서, `.next/dev/cache/turbopack` 이 2026-09~12 사이 109GB 까지 커져 디스크를 채웠다. 대신 dev 서버를 처음 켤 때 매번 새로 컴파일한다. 다시 켜면 가끔 `.next` 를 지워 준다.
+
 ### Env vars
 
 - Root (`.env.local`): `NEXT_PUBLIC_API_BASE_URL` (defaults to `http://localhost:8000` in `src/lib/liveApi.ts` if unset).
