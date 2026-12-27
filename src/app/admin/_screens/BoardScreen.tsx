@@ -45,7 +45,8 @@ export function BoardScreen({
   onOrderApplied,
   onFlashBuildings,
   registerFocus,
-  isPicked
+  isPicked,
+  hideOrders = false
 }: {
   form: ActivityInput;
   updateForm: (patch: Partial<ActivityInput>) => void;
@@ -55,6 +56,8 @@ export function BoardScreen({
   onFlashBuildings: (ids: string[]) => void;
   registerFocus: (ids: string[], focus: () => void) => void;
   isPicked: (ids: string[]) => boolean;
+  /** 지시서는 계획 페이지가 그린다 — 여기서는 게이지와 버튼만 */
+  hideOrders?: boolean;
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [laterOpen, setLaterOpen] = useState(false);
@@ -84,7 +87,8 @@ export function BoardScreen({
     onDeferOrder: (item: PlanItem) => void plan.defer(item),
     onRemoveOrder: (item: PlanItem) => void plan.remove(item),
     onFlashBuildings,
-    registerFocus
+    registerFocus,
+    hideOrders
   };
 
   return (
@@ -191,23 +195,25 @@ export function BoardScreen({
           ) : null}
         </div>
       ) : null}
-      <CircuitBlock
-        {...common}
-        color="var(--ab-c-none)"
-        goal={0}
-        id="none"
-        max={0}
-        name="회로 없음"
-        noGauge
-        note="기록에 안 들어가는 일 · 완료하면 +10kWh"
-        onAddOrder={common.onAddOrder("none")}
-        onChange={() => undefined}
-        orders={ordersOf("none")}
-        registerFocus={undefined}
-        value={0}
-      />
+      {hideOrders ? null : (
+        <CircuitBlock
+          {...common}
+          color="var(--ab-c-none)"
+          goal={0}
+          id="none"
+          max={0}
+          name="회로 없음"
+          noGauge
+          note="기록에 안 들어가는 일 · 완료하면 +10kWh"
+          onAddOrder={common.onAddOrder("none")}
+          onChange={() => undefined}
+          orders={ordersOf("none")}
+          registerFocus={undefined}
+          value={0}
+        />
+      )}
 
-      {plan.later.length ? (
+      {plan.later.length && !hideOrders ? (
         <div className="ab-later">
           <button
             aria-expanded={laterOpen}
@@ -245,11 +251,17 @@ export function BoardScreen({
         </div>
       ) : null}
 
-      {plan.error ? <p className="ab-err">{plan.error}</p> : null}
+      {plan.error && !hideOrders ? (
+        <p className="ab-err">{plan.error}</p>
+      ) : null}
       <p className="ab-hint">
         분은 버튼으로 더하고 뺍니다. 더 세밀한 값은 「상세」에서 넣어요.
-        <br />
-        지시서: 동그라미를 누르면 완료, 줄을 누르면 고치기.
+        {hideOrders ? null : (
+          <>
+            <br />
+            지시서: 동그라미를 누르면 완료, 줄을 누르면 고치기.
+          </>
+        )}
       </p>
     </section>
   );

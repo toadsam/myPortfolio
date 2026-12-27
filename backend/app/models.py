@@ -402,6 +402,22 @@ class PlanItem(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
 
 
+class DiaryEntry(Base):
+    """관리자의 그날 일기. 하루 한 장.
+
+    `DailyActivity.memo` 에 넣지 않고 표를 따로 둔 이유: memo 는 `/activity/today`
+    (손님도 부르는 공개 라우트)로 나가고 NPC 프롬프트에도 들어간다. 일기는 어느
+    공개 스키마에도 싣지 않고 `/admin/diary` 로만 읽고 쓴다.
+    """
+
+    __tablename__ = "diary_entry"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    date: Mapped[date] = mapped_column(Date, unique=True, index=True)
+    text: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 class CoachNote(Base):
     """갓생 섬 코치의 '오늘의 한마디'. 하루 한 줄.
 

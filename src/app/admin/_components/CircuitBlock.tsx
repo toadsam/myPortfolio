@@ -65,7 +65,8 @@ export function CircuitBlock({
   onOrderApplied,
   onOrderMinutes,
   onDeferOrder,
-  onRemoveOrder
+  onRemoveOrder,
+  hideOrders = false
 }: {
   id: string;
   name: string;
@@ -95,6 +96,8 @@ export function CircuitBlock({
   onOrderMinutes: (item: PlanItem, minutes: number) => void;
   onDeferOrder: (item: PlanItem) => void;
   onRemoveOrder: (item: PlanItem) => void;
+  /** 지시서 목록과 추가 칸을 그리지 않는다(계획 페이지가 대신 그린다) */
+  hideOrders?: boolean;
 }) {
   const blockRef = useRef<HTMLElement>(null);
   const gaugeRef = useRef<HTMLDivElement>(null);
@@ -325,72 +328,74 @@ export function CircuitBlock({
         {details && open ? <div className="ab-extra">{details}</div> : null}
       </div>
 
-      <div className="ab-orders">
-        {orders.map(item => (
-          <OrderRow
-            item={item}
-            key={item.id}
-            noCircuit={noGauge}
-            onDefer={() => onDeferOrder(item)}
-            onMinutes={m => onOrderMinutes(item, m)}
-            onRemove={() => onRemoveOrder(item)}
-            onToggle={el => toggleOrder(item, el)}
-          />
-        ))}
-        <form autoComplete="off" className="ab-add" onSubmit={submitAdd}>
-          <span aria-hidden="true" className="ab-add-plus">
-            +
-          </span>
-          <input
-            aria-label={`${name} 지시서 추가`}
-            id={`plan-add-${id}`}
-            onChange={e => setAddTitle(e.target.value)}
-            onFocus={() => setAddOpen(true)}
-            placeholder={
-              noGauge ? "할 일 한 줄, Enter" : `${name} 지시서 한 줄, Enter`
-            }
-            value={addTitle}
-          />
-          {addOpen ? (
-            <div className="ab-add-row">
-              {noGauge
-                ? null
-                : ADD_MINUTES.map(m => (
-                    <button
-                      aria-pressed={addMin === m}
-                      className="ab-chip"
-                      key={m}
-                      onClick={() => {
-                        sfx.tick(0.3);
-                        setAddMin(m);
-                      }}
-                      type="button"
-                    >
-                      {fmtMinutes(m)}
-                    </button>
-                  ))}
-              <button
-                aria-pressed={addDue}
-                className="ab-chip"
-                onClick={() => {
-                  sfx.tick(0.3);
-                  setAddDue(d => !d);
-                }}
-                type="button"
-              >
-                마감 꼬리표
-              </button>
-              <button
-                className="ab-chip is-quiet"
-                onClick={() => setAddOpen(false)}
-                type="button"
-              >
-                접기
-              </button>
-            </div>
-          ) : null}
-        </form>
-      </div>
+      {hideOrders ? null : (
+        <div className="ab-orders">
+          {orders.map(item => (
+            <OrderRow
+              item={item}
+              key={item.id}
+              noCircuit={noGauge}
+              onDefer={() => onDeferOrder(item)}
+              onMinutes={m => onOrderMinutes(item, m)}
+              onRemove={() => onRemoveOrder(item)}
+              onToggle={el => toggleOrder(item, el)}
+            />
+          ))}
+          <form autoComplete="off" className="ab-add" onSubmit={submitAdd}>
+            <span aria-hidden="true" className="ab-add-plus">
+              +
+            </span>
+            <input
+              aria-label={`${name} 지시서 추가`}
+              id={`plan-add-${id}`}
+              onChange={e => setAddTitle(e.target.value)}
+              onFocus={() => setAddOpen(true)}
+              placeholder={
+                noGauge ? "할 일 한 줄, Enter" : `${name} 지시서 한 줄, Enter`
+              }
+              value={addTitle}
+            />
+            {addOpen ? (
+              <div className="ab-add-row">
+                {noGauge
+                  ? null
+                  : ADD_MINUTES.map(m => (
+                      <button
+                        aria-pressed={addMin === m}
+                        className="ab-chip"
+                        key={m}
+                        onClick={() => {
+                          sfx.tick(0.3);
+                          setAddMin(m);
+                        }}
+                        type="button"
+                      >
+                        {fmtMinutes(m)}
+                      </button>
+                    ))}
+                <button
+                  aria-pressed={addDue}
+                  className="ab-chip"
+                  onClick={() => {
+                    sfx.tick(0.3);
+                    setAddDue(d => !d);
+                  }}
+                  type="button"
+                >
+                  마감 꼬리표
+                </button>
+                <button
+                  className="ab-chip is-quiet"
+                  onClick={() => setAddOpen(false)}
+                  type="button"
+                >
+                  접기
+                </button>
+              </div>
+            ) : null}
+          </form>
+        </div>
+      )}
     </section>
   );
 }

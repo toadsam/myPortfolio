@@ -3,7 +3,8 @@
 /**
  * 마을 배전반 — 관리자 화면의 셸. 한 화면이다.
  *
- * 위에 붙은 지도와 루미, 회로마다 바로 아래 지시서, 맨 아래 **꾹 눌러 송전** 하나.
+ * 위에 붙은 지도와 루미, 그 아래 계획 페이지(할 일 줄 + 일기, 2026-12-28), 맨 아래 송전 하나.
+ * 회로별 버튼(예전 본문)은 「회로별로 분 직접 넣기」에 접혀 있다.
  * 2026-10-17 의 탭 넷(배전반·지시서·기록실·서랍)은 손잡이가 많고 결과가 안 보여서
  * 하루 만에 접었다. 기록실·서랍장은 더보기 시트에서 전체 화면으로 열린다.
  * 이 파일은 상태와 서버 왕복만 들고, 화면은 `_screens/*` 가 그린다.
@@ -55,6 +56,7 @@ import {usePlanItems} from "./_lib/usePlanItems";
 import {BoardScreen} from "./_screens/BoardScreen";
 import {DrawerScreen, type DrawerId} from "./_screens/DrawerScreen";
 import {LogScreen} from "./_screens/LogScreen";
+import {PlanScreen} from "./_screens/PlanScreen";
 import {BoardHead} from "./_shell/BoardHead";
 import {MoreSheet, type MoreAction} from "./_shell/MoreSheet";
 import {SendDock} from "./_shell/SendDock";
@@ -92,6 +94,8 @@ export default function AdminPage() {
   const [aiUsage, setAiUsage] = useState<AiUsage | null>(null);
   const [screen, setScreen] = useState<Screen>("board");
   const [more, setMore] = useState(false);
+  /** 회로별 버튼(예전 배전반 본문)은 계획 페이지 아래에 접어 둔다 */
+  const [manualOpen, setManualOpen] = useState(false);
   const [drawer, setDrawer] = useState<DrawerId | null>(null);
   const [commissionWaiting, setCommissionWaiting] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
@@ -423,7 +427,9 @@ export default function AdminPage() {
     }
     setPickedIds([buildingId]);
     sfx.fuse();
-    focus();
+    // 회로 블록은 접혀 있을 수 있다. 먼저 펴고, 그려진 뒤에 그 회로로 간다.
+    setManualOpen(true);
+    window.setTimeout(focus, 60);
     window.setTimeout(() => setPickedIds([]), 1600);
   }, []);
 
@@ -486,16 +492,37 @@ export default function AdminPage() {
               pickNote={pickNote}
               studyOverrides={studyOverrides}
             />
-            <BoardScreen
+            <PlanScreen
+              date={selectedDate}
+              enabled={authChecked && !locked}
               form={form}
-              isPicked={isPicked}
-              onFlashBuildings={flashBuildings}
+              isToday={isToday}
               onOrderApplied={applyPlanMinutes}
               plan={plan}
-              registerFocus={registerFocus}
-              setProjectMinutes={setProjectMinutes}
               updateForm={updateForm}
             />
+            <button
+              aria-expanded={manualOpen}
+              className="pl-fold"
+              onClick={() => setManualOpen(o => !o)}
+              type="button"
+            >
+              회로별로 분 직접 넣기
+              <span>{manualOpen ? "접기" : "펼치기"}</span>
+            </button>
+            <div hidden={!manualOpen}>
+              <BoardScreen
+                form={form}
+                hideOrders
+                isPicked={isPicked}
+                onFlashBuildings={flashBuildings}
+                onOrderApplied={applyPlanMinutes}
+                plan={plan}
+                registerFocus={registerFocus}
+                setProjectMinutes={setProjectMinutes}
+                updateForm={updateForm}
+              />
+            </div>
           </>
         ) : null}
         {screen === "log" ? (

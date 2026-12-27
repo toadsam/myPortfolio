@@ -67,6 +67,8 @@ from app.schemas import (
     TaskRejectIn,
     CsNoteIn,
     CsNoteOut,
+    DiaryIn,
+    DiaryOut,
     PlanItemIn,
     PlanItemOut,
     PlanItemUpdate,
@@ -164,6 +166,8 @@ from app.services.learning_service import (
 )
 from app.services import memory_service, relay_service
 from app.services import plan_service
+from app.services import diary_service
+from app.time_utils import today_local
 from app.services import career_service
 from app.services.npc_brain_service import generate_group_chat, generate_npc_encounter, generate_npc_tick
 from app.services.relationship_rules import decide_outcome, josa
@@ -911,6 +915,20 @@ def admin_delete_plan_item(item_id: int, db: Session = Depends(get_db)):
     if not plan_service.delete_plan_item(db, item_id):
         raise HTTPException(status_code=404, detail="해당 지시서를 찾을 수 없습니다.")
     return {"ok": True}
+
+
+@app.get("/admin/diary", response_model=DiaryOut, dependencies=[AdminGuard])
+def admin_get_diary(date: dt_date | None = None, db: Session = Depends(get_db)):
+    day = date or today_local()
+    entry = diary_service.get_diary(db, day)
+    return DiaryOut(date=day, text=entry.text if entry else "", updated_at=entry.updated_at if entry else None)
+
+
+@app.put("/admin/diary", response_model=DiaryOut, dependencies=[AdminGuard])
+def admin_save_diary(payload: DiaryIn, db: Session = Depends(get_db)):
+    day = payload.date or today_local()
+    entry = diary_service.save_diary(db, day, payload.text)
+    return DiaryOut(date=day, text=entry.text if entry else "", updated_at=entry.updated_at if entry else None)
 
 
 # ─────────────────────────── 경력 안내 (두꺼비) ───────────────────────────

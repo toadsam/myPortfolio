@@ -39,6 +39,7 @@ import type {
   NpcPresetInput,
   NpcTickRequest,
   NpcTickResponse,
+  DiaryEntry,
   PlanItem,
   PlanItemInput,
   PlanItemUpdate,
@@ -451,6 +452,20 @@ export function updatePlanItem(
 export function deletePlanItem(itemId: number): Promise<{ok: boolean}> {
   return requestJson<{ok: boolean}>(`/admin/plan-items/${itemId}`, {
     method: "DELETE"
+  });
+}
+
+export function fetchDiary(date: string): Promise<DiaryEntry> {
+  return requestJson<DiaryEntry>(
+    `/admin/diary?date=${encodeURIComponent(date)}`,
+    {cache: "no-store"}
+  );
+}
+
+export function saveDiary(date: string, text: string): Promise<DiaryEntry> {
+  return requestJson<DiaryEntry>("/admin/diary", {
+    method: "PUT",
+    body: JSON.stringify({date, text})
   });
 }
 

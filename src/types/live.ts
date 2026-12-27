@@ -449,6 +449,13 @@ export interface PlanItemInput {
 
 export type PlanItemUpdate = Partial<PlanItemInput & {done: boolean}>;
 
+/** 관리자의 그날 일기. `/admin/diary` 로만 오가고 공개 응답에는 없다. */
+export interface DiaryEntry {
+  date: string;
+  text: string;
+  updated_at: string | null;
+}
+
 /* ── 의뢰 공방 (홈페이지 제작 의뢰) ──
    마을에서 유일하게 외부인이 데이터를 쓰는 경로다. */
 

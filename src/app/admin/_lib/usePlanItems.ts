@@ -17,7 +17,7 @@ import {
   fetchPlanItems,
   updatePlanItem
 } from "@/lib/liveApi";
-import type {PlanItem, PlanItemInput} from "@/types/live";
+import type {PlanItem, PlanItemInput, PlanItemUpdate} from "@/types/live";
 import {addDays} from "./activity";
 
 function explain(err: unknown): string {
@@ -101,6 +101,39 @@ export function usePlanItems(date: string, enabled: boolean) {
     }
   }
 
+  /** 제목·회로·분량을 고친다. 완료된 항목의 회로·분량은 서버가 409 로 막는다. */
+  async function patch(item: PlanItem, change: PlanItemUpdate) {
+    const patched = {...item, ...change} as PlanItem;
+    setItems(list => list.map(i => (i.id === item.id ? patched : i)));
+    try {
+      const saved = await updatePlanItem(item.id, change);
+      setItems(list => list.map(i => (i.id === item.id ? saved : i)));
+      setError(null);
+      return saved;
+    } catch (err) {
+      setItems(list => list.map(i => (i.id === item.id ? item : i)));
+      setError(
+        err instanceof ApiError && err.status === 409
+          ? "완료를 먼저 되돌려야 건물과 분량을 바꿀 수 있어요"
+          : explain(err)
+      );
+      return null;
+    }
+  }
+
+  /** 다른 날의 지시서를 이 날로 가져온다(전날 못 끝낸 일). */
+  async function pull(item: PlanItem) {
+    try {
+      const saved = await updatePlanItem(item.id, {date});
+      setItems(list => [...list, saved]);
+      setError(null);
+      return true;
+    } catch (err) {
+      setError(explain(err));
+      return false;
+    }
+  }
+
   async function moveTo(item: PlanItem, toDate: string) {
     const fromToday = item.date === date;
     if (fromToday) {
@@ -141,6 +174,8 @@ export function usePlanItems(date: string, enabled: boolean) {
     create,
     toggle,
     setMinutes,
+    patch,
+    pull,
     defer: (item: PlanItem) => moveTo(item, next),
     restore: (item: PlanItem) => moveTo(item, date),
     remove

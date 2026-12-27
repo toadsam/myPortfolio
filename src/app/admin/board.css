@@ -1924,3 +1924,340 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ───────────────────────── 계획 페이지 (2026-12-28) ─────────────────────────
+   노션식 한 장: 날짜 제목, 할 일 줄, 일기. 지도와 루미 바로 아래에 온다.
+   색은 위의 --sw-* 를 그대로 쓴다. */
+.pl-page {
+  margin-top: 14px;
+  padding: 24px 20px 26px;
+  border-radius: 22px;
+  background: var(--sw-steel);
+}
+.pl-title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ab-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pl-title small {
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--sw-dim);
+}
+.pl-props {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.pl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 800;
+  background: var(--sw-steel-2);
+  color: var(--sw-dim);
+  white-space: nowrap;
+}
+.pl-pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pl-pill.is-doing {
+  background: #eeedfd;
+  color: var(--sw-lantern);
+}
+.pl-pill.is-done {
+  background: #e8f5ec;
+  color: var(--ab-ok);
+}
+.pl-meter {
+  flex: 1;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--sw-steel-2);
+  overflow: hidden;
+}
+.pl-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--sw-lantern);
+  transition: width 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.pl-count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sw-dim);
+  font-variant-numeric: tabular-nums;
+}
+.pl-h {
+  margin: 22px 0 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--sw-etch);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--sw-dim);
+}
+.pl-h.is-gap {
+  margin-top: 26px;
+}
+.pl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pl-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  padding: 5px 0;
+}
+.pl-cb {
+  width: 22px;
+  height: 22px;
+  margin-top: 5px;
+  border-radius: 6px;
+  border: 2px solid #b9bdc9;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+.pl-cb svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset 0.25s 0.05s;
+}
+.pl-cb[aria-checked="true"] {
+  background: var(--sw-lantern);
+  border-color: var(--sw-lantern);
+  animation: pl-pop 0.3s;
+}
+.pl-cb[aria-checked="true"] svg {
+  stroke-dashoffset: 0;
+}
+.pl-cb.is-ghost {
+  border-style: dashed;
+  border-color: var(--sw-etch);
+}
+@keyframes pl-pop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+.pl-tx,
+.pl-diary {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  font: inherit;
+  color: var(--ab-ink);
+}
+.pl-tx {
+  padding: 4px 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.pl-tx::placeholder,
+.pl-diary::placeholder {
+  color: #b4b8c4;
+  font-weight: 500;
+}
+.pl-row.is-done .pl-tx {
+  color: #9aa0ad;
+  text-decoration: line-through;
+}
+.pl-chip {
+  grid-column: 2;
+  justify-self: start;
+  height: 26px;
+  margin: 1px 0 4px;
+  padding: 0 10px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 26px;
+  white-space: nowrap;
+  background: #eeedfd;
+  color: var(--sw-lantern);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+button.pl-chip:active {
+  transform: scale(0.94);
+}
+.pl-chip.is-none {
+  background: none;
+  color: var(--sw-dim);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px var(--sw-etch);
+}
+.pl-chip.is-preview {
+  opacity: 0.6;
+}
+.pl-row.is-done .pl-chip {
+  opacity: 0.55;
+}
+.pl-pick {
+  grid-column: 2;
+  margin: 2px 0 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--sw-steel-2);
+}
+.pl-pick-h {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--sw-dim);
+}
+.pl-pick-h:not(:first-child) {
+  margin-top: 12px;
+}
+.pl-opts,
+.pl-moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pl-moods {
+  margin: 10px 0 12px;
+}
+.pl-opt {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 99px;
+  background: var(--sw-steel);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sw-label);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pl-moods .pl-opt {
+  background: var(--sw-steel-2);
+}
+.pl-opt:active {
+  transform: scale(0.94);
+}
+.pl-opt[aria-pressed="true"] {
+  background: var(--sw-lantern);
+  color: #fff;
+}
+.pl-opt.is-num {
+  font-variant-numeric: tabular-nums;
+}
+.pl-pick-foot {
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+.pl-link {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sw-label);
+  min-height: 28px;
+}
+.pl-link.is-danger {
+  color: var(--ab-warn);
+}
+.pl-link:last-child {
+  margin-left: auto;
+}
+.pl-note {
+  margin: 8px 0 0 36px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #9aa0ad;
+}
+.pl-pick .pl-note {
+  margin: 0;
+}
+.pl-carry {
+  margin: 10px 0 0 36px;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: #eeedfd;
+  color: var(--sw-lantern);
+  font-size: 13px;
+  font-weight: 800;
+}
+.pl-diary {
+  min-height: 150px;
+  font-size: 16.5px;
+  line-height: 1.75;
+  background: repeating-linear-gradient(
+    transparent 0 calc(1.75em - 1px),
+    var(--sw-etch) calc(1.75em - 1px) 1.75em
+  );
+}
+.pl-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #9aa0ad;
+}
+.pl-foot span:last-child {
+  white-space: nowrap;
+}
+.pl-fold {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: var(--sw-steel);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ab-ink);
+}
+.pl-fold span {
+  font-size: 12.5px;
+  color: var(--sw-lantern);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-cb,
+  .pl-cb svg,
+  .pl-meter i,
+  .pl-chip,
+  .pl-opt {
+    animation: none;
+    transition: none;
+  }
+}
+.pl-tx:focus-visible,
+.pl-diary:focus-visible {
+  outline: none;
+}

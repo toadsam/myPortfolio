@@ -520,6 +520,19 @@ class PlanItemOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class DiaryIn(BaseModel):
+    date: dt_date | None = None
+    text: str = Field(default="", max_length=20000)
+
+
+class DiaryOut(BaseModel):
+    """관리자 전용. 공개 스키마(ActivityOut 등)에 일기를 싣지 않는다."""
+
+    date: dt_date
+    text: str
+    updated_at: datetime | None = None
+
+
 # ─────────────────────────── 홈페이지 제작 의뢰 (의뢰 공방) ───────────────────────────
 
 # 3단계 게이트가 지나가는 길. 전이 규칙은 app/agents/gate.py 가 유일한 출처다.
