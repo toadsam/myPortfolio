@@ -89,6 +89,11 @@ interface NPCProps {
   /** 관계 기반 사회적 목표 — 친한 NPC를 찾아가거나 화해하러 갈 지점 */
   socialTarget?: Vector3Tuple | null;
   /**
+   * 오늘 일이 있었던 건물의 자리. 있으면 배회 목적지의 절반쯤을 그 둘레에서 뽑아
+   * 같은 구역 주민이 그 건물 앞으로 조금씩 모인다. 길이 막혀 못 뽑으면 평소 자리에서 뽑는다.
+   */
+  gatherPoint?: Vector3Tuple;
+  /**
    * 걷기 모드일 때 조종 캐릭터의 **살아 있는 위치**. 이게 있으면 옆을 지나갈 때
    * 인사를 건넨다. 마을(카메라) 모드에서는 undefined — 인사할 상대가 없다.
    *
@@ -122,6 +127,7 @@ function NPCImpl({
   commandTotal,
   emote,
   socialTarget,
+  gatherPoint,
   playerPosRef
 }: NPCProps) {
   const groupRef = useRef<Group | null>(null);
@@ -518,11 +524,15 @@ function NPCImpl({
       (now > retargetAtRef.current ||
         distanceToTarget(groupRef.current.position, targetRef.current) < 0.25)
     ) {
-      targetRef.current = pickTarget(
-        groupRef.current.position,
-        home,
-        roamRadius
-      );
+      const from = groupRef.current.position;
+      let next: Vector3Tuple | null = null;
+      if (gatherPoint && Math.random() < GATHER_CHANCE) {
+        const near = pickTarget(from, gatherPoint, GATHER_RADIUS);
+        // pickTarget 은 길이 다 막히면 제자리를 돌려준다. 그때는 모이기를 포기한다
+        // (계속 고집하면 건물 너머에 있는 주민이 제자리에 선다).
+        if (near[0] !== from.x || near[2] !== from.z) next = near;
+      }
+      targetRef.current = next ?? pickTarget(from, home, roamRadius);
       retargetAtRef.current = now + 4 + Math.random() * 7;
     }
 
@@ -1015,6 +1025,10 @@ function clearWalk(fx: number, fz: number, tx: number, tz: number): boolean {
 
 // 건물 목록을 더 받지 않는다 — isWalkableDry 안의 마을 걷기 규칙이 건물·장식물·
 // 벽·섬 경계를 전부 알고 있다. 여기서 따로 건물만 보면 그때가 어긋나는 순간이다.
+/** 모일 건물 둘레에서 목적지를 뽑을 확률과 그 반지름 */
+const GATHER_CHANCE = 0.55;
+const GATHER_RADIUS = 5.5;
+
 function pickTarget(
   from: Vector3,
   home: Vector3Tuple,

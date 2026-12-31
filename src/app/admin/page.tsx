@@ -3,7 +3,8 @@
 /**
  * 마을 배전반 — 관리자 화면의 셸. 한 화면이다.
  *
- * 위에 붙은 지도와 루미, 그 아래 계획 페이지(할 일 줄 + 일기, 2026-12-28), 맨 아래 송전 하나.
+ * 위에 붙은 지도와 루미, 방문 띠(오늘 다녀간 사람과 휴대폰 알림, 2026-12-31),
+ * 그 아래 계획 페이지(할 일 줄 + 일기, 2026-12-28), 맨 아래 송전 하나.
  * 회로별 버튼(예전 본문)은 「회로별로 분 직접 넣기」에 접혀 있다.
  * 2026-10-17 의 탭 넷(배전반·지시서·기록실·서랍)은 손잡이가 많고 결과가 안 보여서
  * 하루 만에 접었다. 기록실·서랍장은 더보기 시트에서 전체 화면으로 열린다.
@@ -60,6 +61,7 @@ import {PlanScreen} from "./_screens/PlanScreen";
 import {BoardHead} from "./_shell/BoardHead";
 import {MoreSheet, type MoreAction} from "./_shell/MoreSheet";
 import {SendDock} from "./_shell/SendDock";
+import {VisitStrip} from "./_shell/VisitStrip";
 
 type Screen = "board" | "log" | "drawer";
 
@@ -492,6 +494,7 @@ export default function AdminPage() {
               pickNote={pickNote}
               studyOverrides={studyOverrides}
             />
+            <VisitStrip enabled={authChecked && !locked} onNews={say} />
             <PlanScreen
               date={selectedDate}
               enabled={authChecked && !locked}

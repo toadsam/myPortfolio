@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import {AnimatePresence} from "framer-motion";
-import {useCallback, useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useGLTF} from "@react-three/drei";
 import {
   ConciergePanel,
@@ -55,6 +55,7 @@ import {
   villageBuildings
 } from "@/lib/constants";
 import {resumePdf} from "@/data/hero";
+import {activeBuildingsToday} from "@/lib/todayActive";
 import {
   COARSE_PORTRAIT_QUERY,
   useMediaFlag,
@@ -705,6 +706,11 @@ export function AIPortfolioVillage() {
   const prevUnlockedRef = useRef<string[]>([]);
   const editingRef = useRef(false);
   const relationshipsRef = useRef<NpcRelationshipRow[]>([]);
+  /** 오늘 한 일이 닿은 건물. 건물 띠의 꼬리표가 읽는다(3D 쪽은 VillageScene 이 따로 센다) */
+  const todayActive = useMemo(
+    () => activeBuildingsToday(villageState),
+    [villageState]
+  );
   const villageStateRef = useRef<VillageState | null>(null);
 
   useEffect(() => {
@@ -2583,6 +2589,7 @@ export function AIPortfolioVillage() {
           tourIndex === null &&
           !phoneWalk ? (
             <DistrictStrip
+              todayActive={todayActive}
               sectionId={activeSection}
               pickedBuildingId={pickedBuildingId}
               onPick={pickBuilding}

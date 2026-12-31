@@ -990,3 +990,38 @@ class CareerAskOut(BaseModel):
     note: str = ""
     sources: list[CareerSource] = Field(default_factory=list)
 
+
+class PushSubscriptionIn(BaseModel):
+    endpoint: str = Field(min_length=10, max_length=2000)
+    p256dh: str = Field(min_length=1, max_length=200)
+    auth: str = Field(min_length=1, max_length=100)
+    label: str = Field(default="", max_length=120)
+
+
+class PushUnsubscribeIn(BaseModel):
+    endpoint: str = Field(min_length=10, max_length=2000)
+
+
+class PushStatusOut(BaseModel):
+    enabled: bool          # 서버에 키가 들어 있나
+    public_key: str        # 구독할 때 브라우저에 넘기는 공개키
+    devices: int           # 등록된 기기 수
+
+
+class PushTestOut(BaseModel):
+    sent: int
+    failed: int
+
+
+class VisitRow(BaseModel):
+    at: datetime
+    kind: str              # landing / resume / detail / pdf / village / chat / atelier
+    label: str             # 화면에 그대로 쓰는 말
+    target: str = ""       # 상세 페이지 id 등
+
+
+class VisitSummaryOut(BaseModel):
+    date: dt_date
+    visitors: int                      # 오늘 서로 다른 방문자 수
+    counts: dict[str, int]             # kind 별 횟수
+    recent: list[VisitRow]

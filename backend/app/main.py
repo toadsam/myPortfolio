@@ -1,5 +1,6 @@
 from datetime import date as dt_date
-from fastapi import Depends, FastAPI, HTTPException, Request
+from datetime import datetime, timezone
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
@@ -97,6 +98,11 @@ from app.schemas import (
     VillageBuildingOverrideOut,
     VillageState,
     VisitorEventIn,
+    VisitSummaryOut,
+    PushStatusOut,
+    PushSubscriptionIn,
+    PushTestOut,
+    PushUnsubscribeIn,
     VisitorEventOut,
 )
 from app.services.admin_service import (
@@ -167,6 +173,7 @@ from app.services.learning_service import (
 from app.services import memory_service, relay_service
 from app.services import plan_service
 from app.services import diary_service
+from app.services import push_service, visit_service
 from app.time_utils import today_local
 from app.services import career_service
 from app.services.npc_brain_service import generate_group_chat, generate_npc_encounter, generate_npc_tick
@@ -773,8 +780,61 @@ async def github_sync(db: Session = Depends(get_db)):
 
 
 @app.post("/analytics/event", response_model=VisitorEventOut)
-def create_visitor_event(payload: VisitorEventIn, db: Session = Depends(get_db)):
-    return record_visitor_event(db, payload)
+def create_visitor_event(
+    payload: VisitorEventIn,
+    request: Request,
+    background: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
+    # 로봇은 저장하지 않는다. 방문자 수와 알림이 같이 부풀기 때문이다. IP 는 읽지 않는다.
+    if visit_service.is_bot(request.headers.get("user-agent")):
+        return VisitorEventOut(
+            id=0,
+            event_type=payload.event_type,
+            target_id=payload.target_id,
+            label=payload.label,
+            session_id="",
+            metadata_json={},
+            created_at=datetime.now(timezone.utc),
+        )
+    event = record_visitor_event(db, payload)
+    kind = visit_service.kind_of(event.event_type)
+    if kind in visit_service.NOTIFY and not visit_service.seen_recently(
+        db, event.event_type, event.session_id, exclude_id=event.id
+    ):
+        # 응답을 보낸 뒤에 돈다. 푸시 서비스가 느려도 방문자의 화면은 기다리지 않는다.
+        background.add_task(push_service.notify_visit, kind, visit_service.label_for(kind, event.label))
+    return event
+
+
+@app.get("/admin/visits", response_model=VisitSummaryOut, dependencies=[AdminGuard])
+def admin_visits(date: dt_date | None = None, db: Session = Depends(get_db)):
+    return visit_service.summarize(db, date)
+
+
+@app.get("/admin/push", response_model=PushStatusOut, dependencies=[AdminGuard])
+def admin_push_status(db: Session = Depends(get_db)):
+    return push_service.status(db)
+
+
+@app.post("/admin/push/subscribe", response_model=PushStatusOut, dependencies=[AdminGuard])
+def admin_push_subscribe(payload: PushSubscriptionIn, db: Session = Depends(get_db)):
+    push_service.subscribe(db, payload)
+    return push_service.status(db)
+
+
+@app.post("/admin/push/unsubscribe", response_model=PushStatusOut, dependencies=[AdminGuard])
+def admin_push_unsubscribe(payload: PushUnsubscribeIn, db: Session = Depends(get_db)):
+    push_service.unsubscribe(db, payload.endpoint)
+    return push_service.status(db)
+
+
+@app.post("/admin/push/test", response_model=PushTestOut, dependencies=[AdminGuard])
+def admin_push_test(db: Session = Depends(get_db)):
+    if not push_service.enabled():
+        raise HTTPException(status_code=503, detail="서버에 알림 키가 없어요.")
+    sent, failed = push_service.send_all(db, "마을 배전반", "알림이 잘 와요.", tag="test")
+    return PushTestOut(sent=sent, failed=failed)
 
 
 @app.get("/admin/overview", response_model=AdminOverview, dependencies=[AdminGuard])

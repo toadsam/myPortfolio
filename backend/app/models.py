@@ -418,6 +418,22 @@ class DiaryEntry(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
+class PushSubscription(Base):
+    """관리자 휴대폰의 웹 푸시 구독. 방문 알림을 보낼 주소다.
+
+    endpoint 는 푸시 서비스(구글·애플)가 그 기기에 내준 주소이고, 두 키는 본문을 암호화할 때 쓴다.
+    푸시 서비스가 404·410 을 주면 그 기기는 구독을 끊은 것이라 행을 지운다."""
+
+    __tablename__ = "push_subscription"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    endpoint: Mapped[str] = mapped_column(Text, unique=True)
+    p256dh: Mapped[str] = mapped_column(String(200), default="")
+    auth: Mapped[str] = mapped_column(String(100), default="")
+    label: Mapped[str] = mapped_column(String(120), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class CoachNote(Base):
     """갓생 섬 코치의 '오늘의 한마디'. 하루 한 줄.
 

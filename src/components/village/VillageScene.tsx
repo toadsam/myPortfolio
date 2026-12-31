@@ -49,6 +49,7 @@ import {
 } from "three";
 import propsLayout from "@/data/propsLayout.json";
 import {npcBehaviorProfiles} from "@/data/npcBehaviors";
+import {activeBuildingsToday, activeKey} from "@/lib/todayActive";
 import {autonomousNpcs} from "@/data/npcRoster";
 import {
   createThrottledCalculatePosition,
@@ -3331,6 +3332,24 @@ function VillageSceneImpl({
     () => buildNpcStateMap(villageState),
     [villageState]
   );
+  // 오늘 한 일이 닿은 건물로 같은 구역의 주민이 모인다(`NPC` 의 gatherPoint).
+  // 마을 상태는 30초마다 새 객체로 오므로, 건물 목록이 실제로 바뀔 때만 다시 만든다.
+  const todayKey = activeKey(activeBuildingsToday(villageState));
+  const gatherPoints = useMemo(() => {
+    const out = new Map<string, Vector3Tuple>();
+    if (!todayKey) return out;
+    const ids = new Set(todayKey.split(","));
+    // 구역마다 모일 건물 하나. 여러 채면(공부 = 기술 건물 다섯) 첫 채로 모인다.
+    const spot = new Map<string, Vector3Tuple>();
+    for (const b of villageBuildings)
+      if (ids.has(b.id) && !spot.has(b.sectionId))
+        spot.set(b.sectionId, b.position);
+    for (const npc of autonomousNpcs) {
+      const p = spot.get(npc.sectionId);
+      if (p) out.set(npc.id, p);
+    }
+    return out;
+  }, [todayKey]);
 
   // 편집 모드일 때 부모가 자동 갱신(순찰·잡담·폴링)을 멈추도록 알린다.
   // (편집 중 잦은 리렌더 + 후처리 아웃라인이 R3F 재조정 루프를 유발하는 문제 방지)
@@ -3594,6 +3613,7 @@ function VillageSceneImpl({
               {autonomousNpcs.map((npc, index) => (
                 <NPC
                   behavior={npcBehaviorProfiles[npc.id]}
+                  gatherPoint={gatherPoints.get(npc.id)}
                   bubbleText={visibleBubble(npcRuntimeStates[npc.id])}
                   buildings={villageBuildings}
                   isActive={activeNpcId === npc.id}

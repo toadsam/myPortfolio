@@ -57,6 +57,7 @@ There is no lint script and no JS/TS test runner in this repo currently — don'
 
 - Root (`.env.local`): `NEXT_PUBLIC_API_BASE_URL` (defaults to `http://localhost:8000` in `src/lib/liveApi.ts` if unset).
 - `backend/.env`: `DATABASE_URL` (defaults to local SQLite), `FRONTEND_ORIGIN`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_NPC_MODEL`, `GITHUB_TOKEN`, `GITHUB_USERNAME`, `LOCAL_TIMEZONE`. No `OPENAI_API_KEY` → NPCs use rule-based fallback replies, never fail. No `GITHUB_TOKEN` → GitHub sync is skipped gracefully.
+- Visit push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (둘 다 없으면 방문 알림을 조용히 건너뛴다), `VAPID_SUBJECT` (기본 `https://jaehun.co.kr`), `PUSH_MIN_INTERVAL_SECONDS`, `PUSH_DAILY_LIMIT`. 프런트는 공개키를 서버에서 받으므로 Vercel 에 넣을 값은 없다.
 - Commission atelier: `DISCORD_WEBHOOK_URL` (unset → intake notification silently skipped), `AGENT_WORKER_ENABLED` (**default false** — gates the in-process agent run route), `AGENT_MAX_TURNS`, `AGENT_TIMEOUT_SECONDS`, `AGENT_MODEL`, `ANTHROPIC_API_KEY` (unset → the SDK uses the Claude Code CLI's own login).
 
 ## Architecture
@@ -133,6 +134,20 @@ Frontend mirror: `constants.ts` (sectionMeta + buildings + cameraTargets) → `t
 - **일기는 `DiaryEntry` 표와 `/admin/diary` 로만 오간다.** `DailyActivity.memo`(「오늘 한 줄」)는 `/activity/today` 로 나가고 NPC 프롬프트에도
   들어가는 공개 칸이라 일기를 거기에 넣으면 안 된다. 쓰다 멈추면 0.8초 뒤 저장하고, 빈 글이면 그날 행을 지운다. `tests/test_diary.py` 가
   공개 응답에 일기가 없는지 본다. 기분은 그날 기록 폼의 칸이라 「보내기」를 눌러야 저장된다.
+- **체크하면 세 군데가 반응한다(2026-12-31).** ① 체크한 줄 바로 아래에 그 회로의 식구가 한마디 한다(`_lib/cheer.ts`, 적어 둔 문장에서
+  고르고 모델은 부르지 않는다. 머리에 두면 붙어 있는 지도 뒤로 스크롤돼 안 보여서 줄 아래에 둔다). ② 마을 소식에 종류만 적힌 한 줄이
+  올라간다(`plan_service._announce`, 종류마다 하루 한 줄, 취소해서 그 종류 분량이 0 이 되면 지운다). ③ 마을 건물 띠의 그 건물 칩에
+  「오늘 공부」 꼬리표가 붙고 같은 구역 주민이 그 건물 둘레로 모인다(`lib/todayActive.ts`, `NPC` 의 `gatherPoint`). **마을이 아는 것은
+  종류뿐이다.** 할 일 문장은 관리자 주소 밖으로 나가지 않고 `tests/test_visits.py` 가 공개 응답 넷을 본다. 소식에도 어느 프로젝트인지는 적지 않는다.
+- **방문 띠와 휴대폰 알림(2026-12-31).** 지도 아래 한 줄(`_shell/VisitStrip.tsx`)이 오늘 다녀간 사람을 보여 주고, 누르면 최근 방문과
+  알림 켜기가 펴진다. 방문은 예전부터 있던 `VisitorEvent` 표에 쌓이고 `visit_service.KINDS` 에 있는 이벤트만 방문으로 센다. 착륙장과
+  이력서는 `VisitBeacon`(`lib/visitBeacon.ts`, `liveApi` 를 import 하지 않는 작은 파일)이 보낸다. 로봇(User-Agent)은 저장하지 않고,
+  본인 기기(관리자에 한 번이라도 로그인한 브라우저, `portfolio-owner-device`)는 보내지 않는다. IP 는 읽지 않는다.
+  휴대폰이 울리는 것은 이력서 열기와 PDF 받기뿐이고(`NOTIFY`), 같은 사람이 30분 안에 다시 하면 울리지 않는다. 알림은 웹 푸시다:
+  `public/admin-sw.js`(범위 `/admin`, 알림만 받고 fetch 를 가로채지 않는다) + `push_service.py`(`pywebpush`). 서버에 `VAPID_PUBLIC_KEY` ·
+  `VAPID_PRIVATE_KEY` 가 없으면 방문은 기록만 하고 알림은 건너뛴다. 키는 `python -m app.services.push_service` 가 만든다. 디스코드 알림은
+  본인이 쓰지 않겠다고 해서 이 길로 갔다. 아이폰은 홈 화면에 설치한 앱에서만 켤 수 있다. 확인은 헤드리스 크롬의 일반 프로필로 했다
+  (시크릿 창은 푸시를 못 쓴다): 구독이 구글 푸시 서버에 만들어지고 시험 알림이 받아들여지는 데까지 봤고, 실제 휴대폰이 울리는 것은 보지 못했다.
 - **손잡이는 버튼 넷이다(2026-11-15).** −15 · +15분 · +30분 · 목표 채우기(목표를 넘긴 뒤엔 「끄기」). 게이지는 값만
   보여 준다. 10-18 에는 게이지 하나가 유일한 손잡이였는데(탭·끌기·600ms 길게), 동작이 눈에 안 보여 본인이 눌러 볼 수
   있는 시안 둘 중 버튼 쪽을 골랐다. 15분보다 세밀한 값은 「상세」에서 넣는다. 축하(불꽃·지도 번쩍·화음)는 **손으로 목표선을 넘길 때만** — 지시서 완료는 `setMin` 을 거치지 않고 부모의
@@ -157,7 +172,7 @@ Frontend mirror: `constants.ts` (sectionMeta + buildings + cameraTargets) → `t
   `saveActivity` 한다(서버는 그대로다). **그날 첫 송전에는 되돌리기가 없다** — 지우는 API 가 없고 빈 값으로 덮으면
   기록한 날로 남아 연속 기록이 틀어진다. 지시서는 동그라미를 누르면 완료된다(밀기도 그대로 된다).
   버튼 조작과 화면은 캡처로 확인했고, 송전·되돌리기·지시서 저장은 실제 기록을 건드리지 않으려고 눌러 보지 않았다.
-- 설치형 앱: `admin/layout.tsx` 가 `/admin` 에서만 `public/admin.webmanifest` 를 건다(서비스 워커 없음, 오프라인 불가).
+- 설치형 앱: `admin/layout.tsx` 가 `/admin` 에서만 `public/admin.webmanifest` 를 건다(서비스 워커는 2026-12-31 부터 알림 받기용 하나만 있고 화면은 저장하지 않는다. 오프라인 불가).
   루트 layout 에 걸면 손님에게도 설치 버튼이 뜨니 옮기지 말 것. 옛 `public/manifest.json` 은 CRA 흔적이라 아무도 안 쓴다.
 - 확인은 `.claude/launch.json` 의 `backend-verify`(인증 끔 + 임시 SQLite)로 한다. 실 dev DB 를 건드리지 않는다.
   8000/3000 이 "사용 중"이면 지난번 `backend-dev.mjs` 감시 프로세스가 남은 것 — 그것부터 죽인다(uvicorn 만 죽이면 되살린다).

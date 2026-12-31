@@ -32,6 +32,7 @@ import {pushWithTransition} from "@/components/ui/landing/pushWithTransition";
 // 2026-11-12 — 표 착륙장(`TicketLanding`)에서 카드 착륙장으로. 이력서(`ResumeV2`)와
 // 같은 흰 바탕·인디고 토큰이다. 무게 규칙(three 0, `@/data/hero` 만)은 그대로 지킨다.
 import {CardLanding} from "@/components/ui/landing/CardLanding";
+import {VisitBeacon} from "@/components/VisitBeacon";
 import {useImmersiveCapable} from "@/hooks/useImmersiveCapable";
 
 /**
@@ -90,6 +91,7 @@ export default function Home() {
 
   return (
     <>
+      <VisitBeacon />
       <CardLanding
         onEnterVillage={() => pushWithTransition(router, "/village")}
         onOpenCommission={openCommission}

@@ -40,6 +40,8 @@ import type {
   NpcTickRequest,
   NpcTickResponse,
   DiaryEntry,
+  PushStatus,
+  VisitSummary,
   PlanItem,
   PlanItemInput,
   PlanItemUpdate,
@@ -49,6 +51,8 @@ import type {
   VisitorEvent,
   VisitorEventInput
 } from "@/types/live";
+
+import {isOwnerDevice, OWNER_KEY} from "./visitBeacon";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -62,8 +66,11 @@ let adminToken: string | null =
 export function setAdminToken(token: string | null): void {
   adminToken = token && token.length > 0 ? token : null;
   if (typeof window === "undefined") return;
-  if (adminToken) window.localStorage.setItem(ADMIN_TOKEN_KEY, adminToken);
-  else window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+  if (adminToken) {
+    window.localStorage.setItem(ADMIN_TOKEN_KEY, adminToken);
+    // 본인 기기 표시. 토큰이 만료돼도 남는다(방문 기록에서 본인을 빼는 데 쓴다).
+    window.localStorage.setItem(OWNER_KEY, "1");
+  } else window.localStorage.removeItem(ADMIN_TOKEN_KEY);
 }
 
 export function hasAdminToken(): boolean {
@@ -296,6 +303,8 @@ export function logVisitorEvent(
 }
 
 export function trackVisitorEvent(payload: VisitorEventInput): void {
+  // 본인 기기의 움직임은 방문으로 세지 않는다(`visitBeacon.ts`).
+  if (isOwnerDevice()) return;
   void logVisitorEvent(payload).catch(() => undefined);
 }
 
@@ -730,5 +739,43 @@ export function askCareer(
   return requestJson<CareerAnswer>("/career/ask", {
     method: "POST",
     body: JSON.stringify({question, previous})
+  });
+}
+
+/* ── 방문 기록과 방문 알림 (관리자) ── */
+
+export function fetchVisits(date?: string): Promise<VisitSummary> {
+  return requestJson<VisitSummary>(
+    `/admin/visits${date ? `?date=${date}` : ""}`,
+    {cache: "no-store"}
+  );
+}
+
+export function fetchPushStatus(): Promise<PushStatus> {
+  return requestJson<PushStatus>("/admin/push", {cache: "no-store"});
+}
+
+export function subscribePush(sub: {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  label?: string;
+}): Promise<PushStatus> {
+  return requestJson<PushStatus>("/admin/push/subscribe", {
+    method: "POST",
+    body: JSON.stringify(sub)
+  });
+}
+
+export function unsubscribePush(endpoint: string): Promise<PushStatus> {
+  return requestJson<PushStatus>("/admin/push/unsubscribe", {
+    method: "POST",
+    body: JSON.stringify({endpoint})
+  });
+}
+
+export function sendTestPush(): Promise<{sent: number; failed: number}> {
+  return requestJson<{sent: number; failed: number}>("/admin/push/test", {
+    method: "POST"
   });
 }

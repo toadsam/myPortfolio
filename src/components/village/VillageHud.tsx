@@ -1085,9 +1085,12 @@ export function DistrictStrip({
   onPick,
   onEnter,
   onFocus,
-  onCommission
+  onCommission,
+  todayActive
 }: {
   sectionId: SectionId;
+  /** 오늘 한 일이 닿은 건물(`lib/todayActive.ts`). 칩에 「오늘 공부」 같은 꼬리표가 붙는다 */
+  todayActive?: Map<string, string>;
   pickedBuildingId: string | null;
   onPick: (buildingId: string) => void;
   onEnter: (buildingId: string) => void;
@@ -1112,6 +1115,12 @@ export function DistrictStrip({
 
   const buildings = villageBuildings.filter(
     b => (DISTRICT_TO_TRAVEL_KEY[b.district] ?? "intro") === tab
+  );
+  /** 오늘 활동이 있는 건물이 든 탭. 탭 이름 옆에 작은 점이 붙는다 */
+  const tabsToday = new Set(
+    villageBuildings
+      .filter(b => todayActive?.has(b.id))
+      .map(b => DISTRICT_TO_TRAVEL_KEY[b.district] ?? "intro")
   );
 
   return (
@@ -1155,6 +1164,12 @@ export function DistrictStrip({
                     tone={active ? "#ffffff" : "#b4bac6"}
                   />
                   {point.label}
+                  {tabsToday.has(point.key) ? (
+                    <span
+                      aria-label="오늘 활동 있음"
+                      className="h-1.5 w-1.5 rounded-full bg-[#8b85f0] shadow-[0_0_6px_#8b85f0]"
+                    />
+                  ) : null}
                 </span>
               </button>
             );
@@ -1217,6 +1232,11 @@ export function DistrictStrip({
                   {b.label}
                 </span>
               </span>
+              {todayActive?.get(b.id) && !picked ? (
+                <span className="v-today whitespace-nowrap rounded-full bg-[#4f46e5]/30 px-2 py-0.5 text-[11.5px] font-black text-[#c3c0f7]">
+                  {todayActive.get(b.id)}
+                </span>
+              ) : null}
               {picked ? (
                 <span className="whitespace-nowrap pl-1 text-[13px] font-black text-white">
                   들어가기 →

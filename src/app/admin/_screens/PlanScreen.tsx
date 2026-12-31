@@ -22,6 +22,7 @@ import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {fetchDiary, fetchPlanItems, saveDiary} from "@/lib/liveApi";
 import type {ActivityInput, PlanItem} from "@/types/live";
 import {addDays} from "../_lib/activity";
+import {cheerFor, type Cheer} from "../_lib/cheer";
 import {floatText, sparksAt} from "../_lib/fx";
 import {moodOptions} from "../_lib/options";
 import {
@@ -77,6 +78,17 @@ export function PlanScreen({
   const listRef = useRef<HTMLUListElement>(null);
   const creating = useRef(false);
 
+  /** 체크하면 마을 식구가 하는 한마디. 체크한 그 줄 아래에 뜨고 6초 뒤에 사라진다. */
+  const [cheer, setCheer] = useState<(Cheer & {itemId: number}) | null>(null);
+  const cheerTimer = useRef(0);
+  function showCheer(next: (Cheer & {itemId: number}) | null) {
+    window.clearTimeout(cheerTimer.current);
+    setCheer(next);
+    if (next)
+      cheerTimer.current = window.setTimeout(() => setCheer(null), 6000);
+  }
+  useEffect(() => () => window.clearTimeout(cheerTimer.current), []);
+
   const done = items.filter(i => i.done).length;
   const status =
     !items.length || !done
@@ -91,6 +103,7 @@ export function PlanScreen({
     setTitles({});
     setDraft("");
     setOpenId(null);
+    setCheer(null);
   }, [date]);
 
   /* ── 전날 못 끝낸 일 ── */
@@ -169,6 +182,15 @@ export function PlanScreen({
       if (!saved) return;
       const minutes = saved.circuit === "none" ? 0 : saved.minutes;
       onOrderApplied(saved, saved.done ? minutes : -minutes);
+      if (saved.done) {
+        // 이 줄까지 센 완료 수. plan.items 는 아직 갱신 전일 수 있어 직접 센다.
+        const doneNow =
+          items.filter(i => i.done && i.id !== saved.id).length + 1;
+        showCheer({
+          ...cheerFor(saved.circuit, minutes, doneNow, items.length),
+          itemId: saved.id
+        });
+      } else showCheer(null);
       if (minutes)
         floatText(
           el,
@@ -314,6 +336,12 @@ export function PlanScreen({
               >
                 {chipText(item.circuit, item.minutes)}
               </button>
+              {cheer && cheer.itemId === item.id ? (
+                <p className="pl-cheer" role="status">
+                  <b>{cheer.name}</b>
+                  {cheer.line}
+                </p>
+              ) : null}
               {open ? (
                 <div className="pl-pick">
                   {item.done ? (

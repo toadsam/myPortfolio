@@ -2261,3 +2261,153 @@ button.pl-chip:active {
 .pl-diary:focus-visible {
   outline: none;
 }
+
+/* ───────────────────────── 체크 한마디 (2026-12-31) ─────────────────────────
+   체크하면 그 회로의 마을 식구가 한 줄 말한다. 체크한 줄 바로 아래에 뜬다
+   (머리에 두면 붙어 있는 지도 뒤로 스크롤돼 안 보인다). */
+.pl-cheer {
+  grid-column: 2;
+  margin: 2px 0 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--sw-lantern);
+  animation: pl-cheer-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.pl-cheer b {
+  margin-right: 7px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #eeedfd;
+  font-weight: 800;
+}
+@keyframes pl-cheer-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+/* ───────────────────────── 방문 띠 (2026-12-31) ─────────────────────────
+   지도 아래 한 줄. 누르면 최근 방문과 휴대폰 알림 켜기가 펴진다. */
+.vs {
+  margin-top: 14px;
+  border-radius: 16px;
+  background: var(--sw-steel);
+  overflow: hidden;
+}
+.vs-bar {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.vs-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c9cdd6;
+}
+.vs-dot.is-live {
+  background: var(--ab-ok);
+  box-shadow: 0 0 0 4px #e8f5ec;
+}
+.vs-line {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ab-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.vs-bell {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #9aa0ad;
+}
+.vs-bell.is-on {
+  color: var(--sw-lantern);
+}
+.vs-body {
+  padding: 2px 16px 16px;
+  border-top: 1px solid var(--sw-etch);
+}
+.vs-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.vs-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--ab-ink);
+}
+.vs-list time {
+  flex: none;
+  width: 42px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #9aa0ad;
+  font-variant-numeric: tabular-nums;
+}
+.vs-kind.is-resume,
+.vs-kind.is-pdf {
+  font-weight: 800;
+  color: var(--sw-lantern);
+}
+.vs-empty,
+.vs-push p {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--sw-dim);
+}
+.vs-push {
+  margin-top: 14px;
+  padding-top: 2px;
+  border-top: 1px solid var(--sw-etch);
+}
+.vs-acts {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.vs-acts:empty {
+  display: none;
+}
+.vs-acts button {
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 99px;
+  background: var(--sw-steel-2);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ab-ink);
+}
+.vs-acts button.is-main {
+  background: var(--sw-lantern);
+  color: #fff;
+}
+.vs-acts button:disabled {
+  opacity: 0.5;
+}
+.vs-push .vs-note {
+  color: var(--sw-lantern);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-cheer {
+    animation: none;
+  }
+}

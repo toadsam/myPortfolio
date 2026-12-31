@@ -36,6 +36,14 @@ class Settings(BaseSettings):
     commission_attempts_per_hour: int = 20 # IP당 시간당 시도 상한(오타 재시도 허용, 봇 홍수 차단)
     commission_daily_limit: int = 40       # 전체 하루 접수 상한
 
+    # 방문 알림(웹 푸시). 세 값이 다 있어야 켜진다. 비어 있으면 방문은 기록만 하고 알림은 조용히 건너뛴다.
+    # 키 쌍은 `python -m app.services.push_service` 로 만든다. subject 는 푸시 서비스가 요구하는 연락처 칸이다.
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = "https://jaehun.co.kr"
+    push_min_interval_seconds: int = 20    # 알림 사이 최소 간격(로봇이 몰려와도 휴대폰이 연달아 울리지 않게)
+    push_daily_limit: int = 60             # 하루 알림 상한
+
     # 의뢰 공방 3단계 — 직군별 에이전트.
     #
     # agent_worker_enabled 는 **기본 꺼짐**이다. 켜면 관리자 페이지 버튼이
@@ -49,6 +57,12 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = None   # 없으면 Claude Code CLI 로그인을 그대로 쓴다
 
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore")
+
+    @field_validator("vapid_public_key", "vapid_private_key", "vapid_subject")
+    @classmethod
+    def _strip_pasted_key(cls, value: str) -> str:
+        # 설정 화면에 붙여 넣다 보면 끝에 공백이나 줄바꿈이 따라온다. 그대로 두면 브라우저가 키를 거부한다.
+        return value.strip()
 
     @field_validator("database_url")
     @classmethod

@@ -757,3 +757,32 @@ export interface ArtifactContent {
   kind: string;
   content: string;
 }
+
+export type VisitKind =
+  | "landing"
+  | "resume"
+  | "detail"
+  | "pdf"
+  | "village"
+  | "chat"
+  | "atelier";
+
+export type VisitRow = {
+  at: string;
+  kind: VisitKind;
+  label: string;
+  target: string;
+};
+
+export type VisitSummary = {
+  date: string;
+  visitors: number;
+  counts: Record<VisitKind, number>;
+  recent: VisitRow[];
+};
+
+export type PushStatus = {
+  enabled: boolean;
+  public_key: string;
+  devices: number;
+};
